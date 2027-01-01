@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm test -- test/fuzz.test.ts
+      - run: npm test -- test/fuzz.test.ts test/properties.test.ts
         env:
           DRIFT_SEED: ${{ github.run_id }}
           DRIFT_ROUNDS: 25000
