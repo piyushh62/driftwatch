@@ -70,8 +70,10 @@ async function readJson(response: Response, limit: number): Promise<{ value: unk
 export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
   const {
     store = memoryStore(), minSamples = 20, routes = [], maps = [], maxBodyBytes = 1_000_000,
-    onDrift = (e: DriftEvent) =>
-      console.warn(`[driftwatch] ${e.severity} ${e.key} ${e.path}: ${e.expected} -> ${e.actual}`),
+    onDrift = (e: DriftEvent) => {
+      if (e.severity === 'info') return; // new fields are too noisy to log by default
+      console.warn(`[driftwatch] ${e.severity} ${e.key} ${e.path}: ${e.expected} -> ${e.actual}`);
+    },
     onError = () => {},
   } = options;
   const pending = new Set<Promise<void>>();
