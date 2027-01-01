@@ -15,6 +15,37 @@ const join = (path, name) => (path ? `${path}.${name}` : name);
 // Real records can be wide (a GitHub repository has about 90 fields), so the cut-off is generous.
 const MAX_FIELDS = 200;
 const looksLikeMap = (keys, path, maps) => maps.includes(path) || keys.length > MAX_FIELDS || keys.some(isIdLike);
+// Fold previous observations into a dictionary without keeping the data keys.
+function promote(shape) {
+    const map = (shape.map ??= emptyShape());
+    for (const child of Object.values(shape.fields ?? {}))
+        mergeShape(map, child);
+    delete shape.fields;
+    return map;
+}
+function mergeShape(target, source) {
+    target.n += source.n;
+    target.objects += source.objects;
+    for (const kind of source.kinds)
+        if (!target.kinds.includes(kind))
+            target.kinds.push(kind);
+    if (source.items)
+        mergeShape((target.items ??= emptyShape()), source.items);
+    if (source.map)
+        mergeShape(promote(target), source.map);
+    for (const [key, child] of Object.entries(source.fields ?? {})) {
+        if (target.map)
+            mergeShape(target.map, child);
+        else {
+            const fields = (target.fields ??= {});
+            if (!Object.hasOwn(fields, key))
+                fields[key] = emptyShape();
+            mergeShape(fields[key], child);
+            if (Object.keys(fields).length > MAX_FIELDS)
+                promote(target);
+        }
+    }
+}
 export function learn(shape, value, maps, path = '') {
     const kind = kindOf(value);
     shape.n++;
@@ -31,10 +62,10 @@ export function learn(shape, value, maps, path = '') {
     const entries = Object.entries(value);
     const distinct = new Set([...Object.keys(shape.fields ?? {}), ...entries.map(([k]) => k)]);
     if (shape.map || looksLikeMap([...distinct], path, maps)) {
-        delete shape.fields; // keys are data: forget them
-        const map = (shape.map ??= emptyShape());
-        for (const [, v] of entries)
-            learn(map, v, maps, join(path, '*'));
+        const map = shape.map ?? promote(shape);
+        for (const [key, v] of entries)
+            if (key !== '__proto__')
+                learn(map, v, maps, join(path, '*'));
         return;
     }
     const fields = (shape.fields ??= {});
@@ -66,8 +97,9 @@ export function compare(shape, value, maps, minSeen, path = '', out = []) {
     const object = value;
     if (shape.map) {
         if (shape.map.n)
-            for (const v of Object.values(object))
-                compare(shape.map, v, maps, minSeen, join(path, '*'), out);
+            for (const [key, v] of Object.entries(object))
+                if (key !== '__proto__')
+                    compare(shape.map, v, maps, minSeen, join(path, '*'), out);
         return out;
     }
     if (looksLikeMap(Object.keys(object), path, maps))

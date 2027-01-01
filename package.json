@@ -1,6 +1,6 @@
 {
   "name": "@piyushh62/driftwatch",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Detect API schema drift in JavaScript and TypeScript. Catch missing JSON fields and type changes in Fetch, Axios and GraphQL responses.",
   "keywords": [
     "api-drift",
