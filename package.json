@@ -1,29 +1,70 @@
 {
   "name": "@piyushh62/driftwatch",
-  "version": "0.1.0",
-  "description": "Detect breaking API response changes (type changes, missing fields) from real traffic. A zero-dependency fetch wrapper, no schemas to write.",
-  "keywords": ["api", "drift", "api-drift", "schema-drift", "fetch", "typescript", "api-monitoring", "api-contract", "breaking-changes", "runtime-validation"],
+  "version": "0.2.0",
+  "description": "Detect breaking API response changes (type changes, missing fields) from real traffic. Zero dependencies, fetch and Axios support, no schemas to write.",
+  "keywords": [
+    "api",
+    "drift",
+    "api-drift",
+    "schema-drift",
+    "fetch",
+    "axios",
+    "graphql",
+    "typescript",
+    "api-monitoring",
+    "api-contract",
+    "breaking-changes",
+    "runtime-validation"
+  ],
   "homepage": "https://github.com/piyushh62/driftwatch#readme",
   "bugs": "https://github.com/piyushh62/driftwatch/issues",
   "license": "MIT",
   "author": "Piyush Senjaliya",
-  "repository": { "type": "git", "url": "git+https://github.com/piyushh62/driftwatch.git" },
-  "type": "module",
-  "engines": { "node": ">=22.12" },
-  "files": ["dist"],
-  "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/piyushh62/driftwatch.git"
   },
-  "publishConfig": { "access": "public" },
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.21",
     "@types/node": "22.20.8",
     "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "@babel/types": "7.29.20"
+  },
+  "bin": {
+    "driftwatch-impact": "dist/cli.js"
+  },
+  "peerDependencies": {
+    "@babel/parser": "^7.29.0"
+  },
+  "peerDependenciesMeta": {
+    "@babel/parser": {
+      "optional": true
+    }
   }
 }

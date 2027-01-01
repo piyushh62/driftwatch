@@ -12,6 +12,9 @@ export interface Options {
   store?: Store;
   minSamples?: number;
   routes?: string[];
+  graphqlPaths?: string[];
+  variants?: Record<string, readonly string[]>;
+  optionalPaths?: string[];
   maps?: string[];
   maxBodyBytes?: number;
   maxEndpoints?: number;
@@ -68,9 +71,9 @@ async function readJson(response: Response, limit: number): Promise<{ value: unk
   }
 }
 
-export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
+function monitor(options: Options) {
   const {
-    store = memoryStore(), minSamples = 20, routes = [], maps = [], maxBodyBytes = 1_000_000, maxEndpoints = 500,
+    store = memoryStore(), minSamples = 20, maps = [], maxEndpoints = 500,
     onDrift = (e: DriftEvent) => {
       if (e.severity === 'info') return; // new fields are too noisy to log by default
       console.warn(`[driftwatch] ${e.severity} ${e.key} ${e.path}: ${e.expected} -> ${e.actual}`);
@@ -94,7 +97,8 @@ export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
 
   async function analyse(key: string, value: unknown) {
     const base = (await store.load(key)) ?? { v: 1 as const, key, samples: 0, root: emptyShape(), reported: [] };
-    const changes = base.samples >= minSamples ? compare(base.root, value, maps, minSamples) : [];
+    const changes = base.samples >= minSamples ? compare(base.root, value, maps, minSamples)
+      .filter(c => c.rule !== 'missing' || !options.optionalPaths?.includes(c.path)) : [];
     const fresh: DriftEvent[] = [];
     for (const change of changes) {
       const id = `${change.path}|${change.rule}`;
@@ -103,45 +107,126 @@ export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
       fresh.push({ key, ...change });
     }
     // New fields are additive and get learned. Breaking changes and new nulls do not.
-    if (changes.every((c) => c.severity === 'info')) {
+    const canLearn = changes.every(c => c.severity === 'info');
+    if (canLearn) {
       learn(base.root, value, maps);
       base.samples++;
     }
-    await store.save(key, base);
+    if (fresh.length || canLearn) await store.save(key, base);
     for (const event of fresh) {
       try { onDrift(event); } catch (error) { report(error); }
     }
   }
 
-  const watched = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+  // Reserve a queue slot before reading so slow responses cannot reorder the baseline.
+  function submit(key: string, read: () => Promise<{ value: unknown } | undefined>, graphql = false) {
+    if (!admit(key)) return;
+    const body = read().catch(error => { report(error); return undefined; });
+    const job = (queues.get(key) ?? Promise.resolve()).then(async () => {
+      const result = await body;
+      if (!result) return;
+      const value = result.value;
+      if (graphql && (!value || typeof value !== 'object' || !('data' in value) ||
+          ('errors' in value && Array.isArray(value.errors) && value.errors.length))) return;
+      await analyse(key, value);
+    }).catch(report).finally(() => {
+      if (queues.get(key) === job) queues.delete(key);
+      pending.delete(job);
+    });
+    queues.set(key, job);
+    pending.add(job);
+  }
+
+  const flush = async () => { while (pending.size) await Promise.all(pending); };
+  const reset = async () => { await flush(); await store.clear(); endpoints.clear(); full = false; };
+  return { submit, flush, reset, report };
+}
+
+function endpoint(options: Options, url: URL, method: string, status: number, body: unknown) {
+  const graphql = options.graphqlPaths?.includes(url.pathname) ?? false;
+  let key = `${method.toUpperCase()} ${url.host}${normalisePath(url.pathname, options.routes ?? [])} ${status}`;
+  if (graphql) {
+    let name: unknown = url.searchParams.get('operationName');
+    if (method.toUpperCase() !== 'GET') {
+      if (typeof body === 'string') {
+        if (body.length > (options.maxBodyBytes ?? 1_000_000)) return;
+        try { body = JSON.parse(body); } catch { return; }
+      }
+      name = body && typeof body === 'object' && 'operationName' in body ? body.operationName : null;
+    }
+    if (typeof name !== 'string' || !/^[_a-zA-Z][_a-zA-Z0-9]{0,127}$/.test(name)) return;
+    key += ' graphql:' + name;
+  }
+  for (const [param, allowed] of Object.entries(options.variants ?? {})) {
+    const value = url.searchParams.get(param);
+    if (value === null) continue;
+    if (!allowed.includes(value) || url.searchParams.getAll(param).length !== 1) return;
+    key += ' ' + encodeURIComponent(param) + '=' + encodeURIComponent(value);
+  }
+  return { key, graphql };
+}
+
+function isJson(type: unknown) {
+  const mime = String(type).split(';')[0].trim().toLowerCase();
+  return mime === 'application/json' || mime.endsWith('+json');
+}
+
+export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
+  const { submit, flush, reset, report } = monitor(options);
+  const watched: typeof fetch = async (input, init) => {
     const response = await baseFetch(input, init);
     try {
-      const type = (response.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
-      if (type === 'application/json' || type.endsWith('+json')) {
+      if (isJson(response.headers.get('content-type'))) {
         const request = input instanceof Request ? input : undefined;
-        const url = new URL(request ? request.url : String(input), globalThis.location?.href);
-        const method = (init?.method ?? request?.method ?? 'GET').toUpperCase();
-        const key = `${method} ${url.host}${normalisePath(url.pathname, routes)} ${response.status}`;
-        if (!admit(key)) return response;
-        const job: Promise<void> = readJson(response.clone(), maxBodyBytes)
-          .then((body) => {
-            if (!body) return;
-            const next = (queues.get(key) ?? Promise.resolve()).then(() => analyse(key, body.value)).catch(report);
-            queues.set(key, next);
-            void next.then(() => { if (queues.get(key) === next) queues.delete(key); });
-            return next;
-          })
-          .catch(report)
-          .finally(() => pending.delete(job));
-        pending.add(job);
+        const url = new URL(request?.url ?? String(input), globalThis.location?.href);
+        const id = endpoint(options, url, init?.method ?? request?.method ?? 'GET', response.status, init?.body);
+        if (id) submit(id.key, () => readJson(response.clone(), options.maxBodyBytes ?? 1_000_000), id.graphql);
       }
-    } catch (error) {
-      report(error);
-    }
+    } catch (error) { report(error); }
     return response;
-  }) as Watched;
+  };
+  return Object.assign(watched, { flush, reset });
+}
 
-  watched.flush = async () => { while (pending.size) await Promise.all(pending); };
-  watched.reset = async () => { await watched.flush(); await store.clear(); endpoints.clear(); full = false; };
-  return watched;
+// Snapshot before handing mutable objects back to the caller.
+function snapshot(value: unknown, limit: number) {
+  const json = JSON.stringify(value);
+  if (json === undefined || json.length > limit || new TextEncoder().encode(json).length > limit) return;
+  return { value: JSON.parse(json) as unknown };
+}
+
+export function watchJson(options: Options = {}) {
+  const { submit, flush, reset, report } = monitor(options);
+  function observe(label: string, value: unknown) {
+    try {
+      if (!/^[A-Za-z0-9_.:-]{1,128}$/.test(label)) throw new Error('Expected a short static label');
+      submit('JSON ' + label, async () => snapshot(value, options.maxBodyBytes ?? 1_000_000));
+    } catch (error) { report(error); }
+  }
+  return { observe, flush, reset };
+}
+
+interface JsonResponse {
+  config: { method?: string; data?: unknown; responseType?: string };
+  status: number;
+  data: unknown;
+  headers: { [name: string]: unknown };
+}
+
+export function watchAxios<C>(
+  client: { getUri(config: C): string }, options: Options = {},
+) {
+  const { submit, flush, reset, report } = monitor(options);
+  function intercept<T extends JsonResponse & { config: C }>(response: T): T {
+    try {
+      const { config, status, headers, data } = response;
+      if (config.responseType && config.responseType !== 'json') return response;
+      if (!isJson(headers['content-type'])) return response;
+      const url = new URL(client.getUri(config), globalThis.location?.href);
+      const id = endpoint(options, url, config.method ?? 'GET', status, config.data);
+      if (id) submit(id.key, async () => snapshot(data, options.maxBodyBytes ?? 1_000_000), id.graphql);
+    } catch (error) { report(error); }
+    return response;
+  }
+  return { intercept, flush, reset };
 }
