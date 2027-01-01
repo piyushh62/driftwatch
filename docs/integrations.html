@@ -1,50 +1,51 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DriftWatch integrations | Axios, Ky, GraphQL and Zod</title>
-<meta name="description" content="Configure HTTP clients, separate GraphQL operations and reduce false alerts.">
+<title>Fetch and Axios | DriftWatch docs</title>
+<meta name="description" content="Use the same drift rules across native Fetch and Axios. Keep the watcher alive for the lifetime of the client.">
 <link rel="canonical" href="https://piyushh62.github.io/driftwatch/integrations.html">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<meta property="og:title" content="DriftWatch integrations | Axios, Ky, GraphQL and Zod">
-<meta property="og:description" content="Configure HTTP clients, separate GraphQL operations and reduce false alerts.">
+<meta property="og:title" content="Fetch and Axios | DriftWatch docs">
+<meta property="og:description" content="Use the same drift rules across native Fetch and Axios. Keep the watcher alive for the lifetime of the client.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://piyushh62.github.io/driftwatch/integrations.html">
 <meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=a376e06"><script src="site.js?v=a376e06" defer></script>
-</head>
-<body><header><a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36">DriftWatch</a>
-<nav><a href="./#play">Playground</a><a href="guide.html">Docs</a><a href="./#comparison">Compare</a><a href="https://github.com/piyushh62/driftwatch">GitHub ↗</a></nav>
-<button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button></header>
-<main><section class="guide"><small>DOCUMENTATION &nbsp; / &nbsp; INTEGRATIONS</small><h1>Connect your client</h1>
-<p>Install the client you use. Keep each watcher alive across requests.</p>
-<h2>Axios and GraphQL</h2><pre>import axios from 'axios'
-import { watchAxios } from '@piyushh62/driftwatch'
+<link rel="stylesheet" href="style.css?v=dw31"><script src="site.js?v=dw31" defer></script>
+<script src="search-index.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="logo.svg" width="32" height="32" alt="">DriftWatch</a>
+<nav><a href="guide.html">Docs</a><a href="./#play">Playground</a><a href="cli.html">CLI</a></nav>
+<button id="search" aria-label="Search documentation"><span aria-hidden="true">⌕</span> Search docs <kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/piyushh62/driftwatch">GitHub ↗</a><button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+</div></header>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" aria-label="Keywords" placeholder="Search guides, options and examples…" autocomplete="off"><button id="close">Esc</button></div><div id="matches"></div></dialog>
+<main id="main"><div class="layout">
+<nav class="sidebar" aria-label="Documentation"><span class="version">v0.2.1 &nbsp; / &nbsp; Documentation</span><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a aria-current="page" href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></nav>
+<article><details class="mobile"><summary>Browse documentation</summary><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a aria-current="page" href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></details>
+<small>Clients &nbsp; / &nbsp; DriftWatch</small><h1>Fetch and Axios</h1><p class="intro">Use the same drift rules across native Fetch and Axios. Keep the watcher alive for the lifetime of the client.</p>
+<h2 id="fetch-responses"><a href="#fetch-responses">Fetch responses</a></h2><p>Only application/json and +json content types are inspected. A clone is read in the background. Network errors still reject the original request. This example uses a local stub so it can run offline.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>import { watch } from &#x27;@piyushh62/driftwatch&#x27;
 
-const client = axios.create({ baseURL: 'https://api.example.com' })
-const tracker = watchAxios(client, {
-  graphqlPaths: ['/graphql'],
-  optionalPaths: ['data.orders.nextCursor']
-})
-client.interceptors.response.use(tracker.intercept)</pre>
-<p>Supply a unique operationName for each GraphQL selection. Anonymous operations, batches and responses with GraphQL errors are skipped. Only fulfilled JSON responses reach the interceptor.</p>
-<h2>Ky and ofetch</h2><pre>import ky from 'ky'
-import { ofetch } from 'ofetch'
-import { watch, watchJson } from '@piyushh62/driftwatch'
+let count = 0
+const api = watch(async () =&gt; Response.json({
+  id: count++ === 0 ? 42 : &#x27;42&#x27;
+}), { minSamples: 1, onDrift: console.log })
 
-const client = ky.create({ fetch: watch(fetch) })
-const tracker = watchJson()
-const orders = await ofetch('https://api.example.com/orders')
-tracker.observe('orders', orders)
-await tracker.flush()</pre>
-<h2>Zod</h2><p>Observe raw data before parsing. Zod can enforce business rules that structural monitoring cannot detect.</p>
-<pre>import { z } from 'zod'
-import { watchJson } from '@piyushh62/driftwatch'
+for (const id of [1, 2]) {
+  const response = await api(&#x27;https://example.com/users/&#x27; + id)
+  console.log(await response.json())
+}
+await api.flush()</code></pre></div><h2 id="axios-interceptors"><a href="#axios-interceptors">Axios interceptors</a></h2><p>Install axios separately. Register the interceptor once on a dedicated instance. Only fulfilled JSON responses are monitored. Remove the interceptor when disposing the client to avoid duplicate processing.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>import axios from &#x27;axios&#x27;
+import { watchAxios } from &#x27;@piyushh62/driftwatch&#x27;
 
-const monitor = watchJson()
-const item = z.object({ price: z.number().positive() })
-export function validate(raw) {
-  monitor.observe('item', raw)
-  return item.parse(raw)
-}</pre><a href="guide.html">Back to the guide →</a></section></main>
-<footer>DriftWatch · MIT <a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>
+const client = axios.create({ baseURL: &#x27;https://api.example.com&#x27; })
+const tracker = watchAxios(client, { onError: console.error })
+const handle = client.interceptors.response.use(tracker.intercept)
+try {
+  await client.get(&#x27;/orders/7&#x27;)
+} finally {
+  client.interceptors.response.eject(handle)
+  await tracker.flush()
+}</code></pre></div><h2 id="response-limits"><a href="#response-limits">Response limits</a></h2><p>Fetch checks the byte count while reading. Axios and direct JSON observations serialize the object first. Avoid oversized responses and custom objects with expensive serialization. Streams and binary Axios responses are skipped.</p><div class="steps"><div>← Previous<br><a href="concepts.html">How detection works</a></div><div>Next →<br><a href="graphql.html">GraphQL and REST variants</a></div></div></article>
+<nav class="toc" aria-label="On this page"><b>On this page</b><a href="#fetch-responses">Fetch responses</a><a href="#axios-interceptors">Axios interceptors</a><a href="#response-limits">Response limits</a><a href="https://github.com/piyushh62/driftwatch/issues">Give feedback ↗</a></nav></div></main><footer><span>DriftWatch &nbsp; · &nbsp; MIT</span><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>
