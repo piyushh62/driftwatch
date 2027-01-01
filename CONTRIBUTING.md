@@ -35,9 +35,11 @@ Run `npm run test:coverage` on Node 24. Open `coverage/index.html` for the line 
 
 The OpenSSF Scorecard workflow runs on main pushes, weekly and on manual dispatch. Its badge reports workflow status. Check the run summary for individual scores and the JSON artifact for supporting details. Artifacts expire after 30 days. Results are not submitted to the external Scorecard API.
 
+For classic branch protection visibility, a maintainer can configure the optional Actions secret `SCORECARD_TOKEN` following [OpenSSF guidance](https://github.com/ossf/scorecard-action/blob/main/docs/authentication/fine-grained-auth-token.md). Restrict it to this repository with read-only Administration and Metadata. Set an expiration and rotate it before expiry. Without it, the workflow uses the default GitHub token and some checks may be unavailable.
+
 ## Fuzzing and releases
 
-Run `DRIFT_SEED=20270101 DRIFT_ROUNDS=10000 npm test -- test/fuzz.test.ts` to replay the original fuzz cases. The weekly job uses the run ID as seed.
+Run `DRIFT_SEED=20270101 DRIFT_ROUNDS=10000 npm test -- test/fuzz.test.ts test/properties.test.ts` to replay the original fuzz cases. The fast-check properties exercise both observation orders and shrink failures to a smaller example. The weekly job uses the run ID as seed.
 
 Merge a reviewed stable version bump into main. The Release workflow rehearses the package build and uploads a candidate without contacting the npm staging endpoint for a write. To stage, run Release on main and type the exact unpublished version. Leaving the field empty repeats the rehearsal. The npm environment is restricted to main. Only the stage job gets OIDC access.
 
@@ -48,4 +50,4 @@ sha256sum -c SHA256SUMS
 gh attestation verify ./*.tgz --repo piyushh62/driftwatch --signer-workflow piyushh62/driftwatch/.github/workflows/release.yml
 ```
 
-Only the maintainer approves the staged package on npm. Verify the registry tarball matches the candidate before publishing the GitHub draft. The signature covers the tarball, not the Git tag. If the draft step fails after staging, recover the candidate and signature artifacts from the same run instead of staging a duplicate.
+Only the maintainer approves the staged package on npm. Verify the registry tarball matches the candidate before publishing the GitHub draft. Starting with the release after 0.2.2, verify SHA256SUMS with the same gh command as the tarball. Both files share a signed Sigstore bundle. The in-toto JSONL contains its signed envelope. Git tags are outside the scope of this signature. If the draft step fails after staging, recover the candidate and signature artifacts from the same run instead of staging a duplicate.
