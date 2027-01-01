@@ -22,8 +22,10 @@ export const emptyShape = (): Shape => ({ n: 0, kinds: [], objects: 0 });
 
 const kindOf = (v: unknown): Kind => (v === null ? 'null' : Array.isArray(v) ? 'array' : (typeof v as Kind));
 const join = (path: string, name: string) => (path ? `${path}.${name}` : name);
+// Real records can be wide (a GitHub repository has about 90 fields), so the cut-off is generous.
+const MAX_FIELDS = 200;
 const looksLikeMap = (keys: string[], path: string, maps: string[]) =>
-  maps.includes(path) || keys.length > 50 || keys.some(isIdLike);
+  maps.includes(path) || keys.length > MAX_FIELDS || keys.some(isIdLike);
 
 export function learn(shape: Shape, value: unknown, maps: string[], path = ''): void {
   const kind = kindOf(value);
@@ -51,7 +53,8 @@ export function learn(shape: Shape, value: unknown, maps: string[], path = ''): 
   }
 }
 
-export function compare(shape: Shape, value: unknown, maps: string[], path = '', out: Change[] = []): Change[] {
+// minSeen: how often an object must have been seen before its fields can count as required.
+export function compare(shape: Shape, value: unknown, maps: string[], minSeen: number, path = '', out: Change[] = []): Change[] {
   const kind = kindOf(value);
   if (!shape.kinds.includes(kind)) {
     const isNull = kind === 'null';
@@ -60,23 +63,23 @@ export function compare(shape: Shape, value: unknown, maps: string[], path = '',
     return out;
   }
   if (kind === 'array' && shape.items) {
-    for (const item of value as unknown[]) compare(shape.items, item, maps, `${path}[]`, out);
+    for (const item of value as unknown[]) compare(shape.items, item, maps, minSeen, `${path}[]`, out);
   }
   if (kind !== 'object') return out;
   const object = value as Record<string, unknown>;
   if (shape.map) {
-    if (shape.map.n) for (const v of Object.values(object)) compare(shape.map, v, maps, join(path, '*'), out);
+    if (shape.map.n) for (const v of Object.values(object)) compare(shape.map, v, maps, minSeen, join(path, '*'), out);
     return out;
   }
   if (looksLikeMap(Object.keys(object), path, maps)) return out; // never report data keys
   const fields = shape.fields ?? {};
   for (const [name, child] of Object.entries(fields)) {
-    if (!Object.hasOwn(object, name) && child.n === shape.objects) {
+    if (!Object.hasOwn(object, name) && child.n === shape.objects && shape.objects >= minSeen) {
       out.push({ path: join(path, name), rule: 'missing', severity: 'breaking', expected: child.kinds.join(' | '), actual: 'missing' });
     }
   }
   for (const [name, v] of Object.entries(object)) {
-    if (Object.hasOwn(fields, name)) compare(fields[name]!, v, maps, join(path, name), out);
+    if (Object.hasOwn(fields, name)) compare(fields[name]!, v, maps, minSeen, join(path, name), out);
     else if (name !== '__proto__') {
       out.push({ path: join(path, name), rule: 'new-field', severity: 'info', expected: 'absent', actual: kindOf(v) });
     }

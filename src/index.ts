@@ -80,7 +80,7 @@ export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
 
   async function analyse(key: string, value: unknown) {
     const base = (await store.load(key)) ?? { v: 1 as const, key, samples: 0, root: emptyShape(), reported: [] };
-    const changes = base.samples >= minSamples ? compare(base.root, value, maps) : [];
+    const changes = base.samples >= minSamples ? compare(base.root, value, maps, minSamples) : [];
     const fresh: DriftEvent[] = [];
     for (const change of changes) {
       const id = `${change.path}|${change.rule}`;
