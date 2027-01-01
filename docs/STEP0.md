@@ -7,7 +7,9 @@
 
 Only READMEs and package listings were read. None of this code was run.
 
-## Decision pending
+## Decision
+
+Assumed option 2 (our own version) until told otherwise. Options were:
 
 1. Contribute to `api-drift`.
 2. Build our own version as a learning or portfolio project.
