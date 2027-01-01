@@ -51,3 +51,7 @@ gh attestation verify ./*.tgz --repo piyushh62/driftwatch --signer-workflow piyu
 ```
 
 Only the maintainer approves the staged package on npm. Verify the registry tarball matches the candidate before publishing the GitHub draft. Starting with the release after 0.2.2, verify SHA256SUMS with the same gh command as the tarball. Both files share a signed Sigstore bundle. The in-toto JSONL contains its signed envelope. Git tags are outside the scope of this signature. If the draft step fails after staging, recover the candidate and signature artifacts from the same run instead of staging a duplicate.
+
+## Security practice review
+
+Track the [OpenSSF Best Practices assessment](https://www.bestpractices.dev/en/projects/19141) and propose corrections with links to reproducible evidence. This assessment is in progress.
