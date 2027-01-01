@@ -1,8 +1,8 @@
 {
   "name": "@piyushh62/driftwatch",
-  "version": "0.1.0",
-  "description": "Detect breaking API response changes (type changes, missing fields) from real traffic. A zero-dependency fetch wrapper, no schemas to write.",
-  "keywords": ["api", "drift", "api-drift", "schema-drift", "fetch", "typescript", "api-monitoring", "api-contract", "breaking-changes", "runtime-validation"],
+  "version": "0.2.0",
+  "description": "Detect breaking API response changes (type changes, missing fields) from real traffic. Zero dependencies, fetch and Axios support, no schemas to write.",
+  "keywords": ["api", "drift", "api-drift", "schema-drift", "fetch", "axios", "graphql", "typescript", "api-monitoring", "api-contract", "breaking-changes", "runtime-validation"],
   "homepage": "https://github.com/piyushh62/driftwatch#readme",
   "bugs": "https://github.com/piyushh62/driftwatch/issues",
   "license": "MIT",
