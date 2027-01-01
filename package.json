@@ -1,0 +1,26 @@
+{
+  "name": "@piyushh62/driftwatch",
+  "version": "0.0.0",
+  "description": "Passive, local-only API response drift watcher for fetch (work in progress)",
+  "license": "MIT",
+  "author": "Piyush Senjaliya",
+  "repository": { "type": "git", "url": "git+https://github.com/piyushh62/driftwatch.git" },
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" }
+  },
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
