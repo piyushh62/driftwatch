@@ -1,7 +1,9 @@
 # @piyushh62/driftwatch
 
 Warns when a JSON API stops looking the way it did. It wraps `fetch`, learns response shapes from
-real traffic and keeps everything local. **Early version, not published.**
+real traffic and keeps everything local. No dependencies, no config file. **Early version.**
+
+    npm install @piyushh62/driftwatch
 
 ```ts
 import { watch } from '@piyushh62/driftwatch';
@@ -13,8 +15,12 @@ await api('https://api.example.com/users/1'); // same result as fetch
 
 Options: `store`, `minSamples` (20), `routes`, `maps`, `maxBodyBytes` (1 MB), `onDrift`, `onError`.
 
+By default only breaking changes and warnings are logged. Pass `onDrift` to receive new fields too.
+
 ## Limitations
 
+- Each change is reported once per endpoint and path. Call `api.reset()` to learn again.
+- Not tested in browsers yet.
 - Nothing is reported until an endpoint has `minSamples` responses.
 - Plain slugs (`/users/rahul`) need a `routes` pattern. Name-like object keys need a `maps` entry,
   otherwise they are stored as field names.

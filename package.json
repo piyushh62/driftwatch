@@ -1,7 +1,7 @@
 {
   "name": "@piyushh62/driftwatch",
-  "version": "0.0.0",
-  "description": "Passive, local-only API response drift watcher for fetch (work in progress)",
+  "version": "0.1.0",
+  "description": "Passive, local-only API response drift watcher for fetch",
   "license": "MIT",
   "author": "Piyush Senjaliya",
   "repository": { "type": "git", "url": "git+https://github.com/piyushh62/driftwatch.git" },
