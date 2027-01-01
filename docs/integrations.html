@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriftWatch integrations | Axios, Ky, GraphQL and Zod</title>
+<meta name="description" content="Configure HTTP clients, separate GraphQL operations and reduce false alerts.">
+<link rel="canonical" href="https://piyushh62.github.io/driftwatch/integrations.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="DriftWatch integrations | Axios, Ky, GraphQL and Zod">
+<meta property="og:description" content="Configure HTTP clients, separate GraphQL operations and reduce false alerts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piyushh62.github.io/driftwatch/integrations.html">
+<meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"><script src="site.js" defer></script>
+</head>
+<body><header><a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36">DriftWatch</a>
+<nav><a href="./#play">Playground</a><a href="guide.html">Docs</a><a href="./#comparison">Compare</a><a href="https://github.com/piyushh62/driftwatch">GitHub ↗</a></nav>
+<button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button></header>
+<main><section class="guide"><small>DOCUMENTATION &nbsp; / &nbsp; INTEGRATIONS</small><h1>Connect your client</h1>
+<p>Install the client you use. Keep each watcher alive across requests.</p>
+<h2>Axios and GraphQL</h2><pre>import axios from 'axios'
+import { watchAxios } from '@piyushh62/driftwatch'
+
+const client = axios.create({ baseURL: 'https://api.example.com' })
+const tracker = watchAxios(client, {
+  graphqlPaths: ['/graphql'],
+  optionalPaths: ['data.orders.nextCursor']
+})
+client.interceptors.response.use(tracker.intercept)</pre>
+<p>Supply a unique operationName for each GraphQL selection. Anonymous operations, batches and responses with GraphQL errors are skipped. Only fulfilled JSON responses reach the interceptor.</p>
+<h2>Ky and ofetch</h2><pre>import ky from 'ky'
+import { ofetch } from 'ofetch'
+import { watch, watchJson } from '@piyushh62/driftwatch'
+
+const client = ky.create({ fetch: watch(fetch) })
+const tracker = watchJson()
+const orders = await ofetch('https://api.example.com/orders')
+tracker.observe('orders', orders)
+await tracker.flush()</pre>
+<h2>Zod</h2><p>Observe raw data before parsing. Zod can enforce business rules that structural monitoring cannot detect.</p>
+<pre>import { z } from 'zod'
+import { watchJson } from '@piyushh62/driftwatch'
+
+const monitor = watchJson()
+const item = z.object({ price: z.number().positive() })
+export function validate(raw) {
+  monitor.observe('item', raw)
+  return item.parse(raw)
+}</pre><a href="guide.html">Back to the guide →</a></section></main>
+<footer>DriftWatch · MIT <a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>
