@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriftWatch | API schema drift detection for Fetch and Axios</title>
+<meta name="description" content="Compare JSON responses in your browser. Learn how to detect breaking API changes in Fetch, Axios and GraphQL with DriftWatch for JavaScript and TypeScript.">
+<link rel="canonical" href="https://piyushh62.github.io/driftwatch/">
+<meta property="og:title" content="DriftWatch · API schema drift detection">
+<meta property="og:description" content="Try the local JSON playground and catch missing fields or changed types.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piyushh62.github.io/driftwatch/">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"DriftWatch","programmingLanguage":"TypeScript","license":"https://opensource.org/license/mit","codeRepository":"https://github.com/piyushh62/driftwatch","url":"https://piyushh62.github.io/driftwatch/"}</script>
+<script type="module" src="demo.js"></script>
+</head>
+<body>
+<header><strong><svg width="35" height="30" viewBox="0 0 36 30" aria-hidden="true"><path d="M1 15h8l5-12 8 24 5-12h8" fill="none" stroke="currentColor" stroke-width="4"/></svg>DriftWatch</strong>
+<nav><a href="#play">Playground</a><a href="#docs">Docs</a><a href="https://github.com/piyushh62/driftwatch">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><small>JAVASCRIPT &nbsp;/&nbsp; TYPESCRIPT</small>
+<h1>Catch breaking<br>API changes<span>.</span></h1>
+<p>Learn the shape of real JSON responses. Get an alert when a field disappears or a type changes.</p>
+<div class="install"><code>npm i @piyushh62/driftwatch</code><button id="copy">Copy</button></div></div>
+<div class="scope" aria-hidden="true">
+<svg viewBox="0 0 400 260" fill="none">
+<g stroke="#325247" stroke-width="1"><circle cx="200" cy="130" r="114"/><circle cx="200" cy="130" r="82"/><circle cx="200" cy="130" r="50"/><path d="M200 0v260M12 130h376M110 40l180 180M110 220L290 40"/></g>
+<path fill="#91ef9f" fill-opacity=".13" d="M200 130L200 16A114 114 0 0 1 300 75Z"/>
+<path stroke="#b2f6a1" stroke-width="2" d="M200 130L300 75"/>
+<path stroke="#b2f6a1" stroke-width="3" d="M0 145h100l14-28 16 54 22-72 18 46h49l12-20 10 20h159"/>
+<circle cx="267" cy="93" r="13" fill="#ffad76" fill-opacity=".24"/><circle cx="267" cy="93" r="6" fill="#ffad76"/>
+<text x="279" y="105" fill="#ffbd91" font-family="monospace" font-size="13">order.total</text></svg></div>
+</section>
+<section id="play"><small>01 &nbsp; / &nbsp; PLAYGROUND</small><h2>Compare two JSON responses</h2>
+<p>Try a sample or edit either response. Your JSON stays in this tab.</p>
+<div class="controls"><label>Sample <select id="sample"><option>Order total</option><option>Missing field</option><option>New field</option><option>Unexpected null</option><option>Same shape</option></select></label><button id="reset">Reset</button></div>
+<div class="grid"><label>Baseline<textarea id="before" spellcheck="false"></textarea></label><label>Incoming response<textarea id="after" spellcheck="false"></textarea></label></div>
+<button id="run">Compare responses →</button>
+<div id="result" role="status" aria-live="polite">Loading DriftWatch…</div>
+<noscript>Enable JavaScript to compare responses.</noscript>
+</section>
+<section id="docs"><small>02 &nbsp; / &nbsp; QUICK START</small><h2>Watch an API with Fetch</h2>
+<p>Install the package on Node.js 22.12 or later. Create a single watcher and reuse it across calls.</p>
+<pre><code>import { watch } from '@piyushh62/driftwatch'
+
+const api = watch(fetch, {
+  routes: ['/orders/:id'],
+  onDrift: event =&gt; console.log(event)
+})
+
+const response = await api('https://api.example.com/orders/42')
+const order = await response.json()
+await api.flush()</code></pre>
+<p>Replace the example URL with your endpoint. The playground learns from one sample. The default watcher learns from 20 per group before comparing.</p>
+<details><summary>Axios and GraphQL</summary><p>Register one response interceptor on your Axios client. For GraphQL, provide a unique operationName in each JSON request to the configured path.</p><pre>import { watchAxios } from '@piyushh62/driftwatch'
+const tracker = watchAxios(client, { graphqlPaths: ['/graphql'] })
+client.interceptors.response.use(tracker.intercept)</pre></details>
+<details><summary>Pagination and optional fields</summary><p>Use optionalPaths: ['nextCursor'] to tolerate a missing cursor on the last page. A changed cursor type still triggers an alert.</p></details>
+<details><summary>Storage and privacy</summary><p>Baselines live in memory by default. Avoid secrets in labels, field names and URL paths. For dynamic object keys, configure maps. Use the Node file store only in a private directory.</p></details>
+<p><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">Full API reference on npm ↗</a></p>
+</section></main>
+<footer>DriftWatch · MIT <a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>

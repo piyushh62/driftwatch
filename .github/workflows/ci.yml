@@ -20,4 +20,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: cmp dist/index.js docs/runtime/index.js && cmp dist/shape.js docs/runtime/shape.js
+      - run: node scripts/check-demo.mjs
       - run: npm run test:package

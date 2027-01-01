@@ -1,5 +1,14 @@
 # DriftWatch — API schema drift detection for JavaScript and TypeScript
 
+[![npm version](https://img.shields.io/npm/v/@piyushh62/driftwatch)](https://www.npmjs.com/package/@piyushh62/driftwatch)
+[![Weekly downloads](https://img.shields.io/npm/dw/@piyushh62/driftwatch)](https://www.npmjs.com/package/@piyushh62/driftwatch)
+[![CI](https://github.com/piyushh62/driftwatch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/piyushh62/driftwatch/actions/workflows/ci.yml)
+[![Required dependencies](https://img.shields.io/badge/required_dependencies-0-257555)](https://www.npmjs.com/package/@piyushh62/driftwatch?activeTab=dependencies)
+[![Browser entry gzip size](https://img.shields.io/badge/v0.2.1_browser_gzip-2.69_kB-257555)](#bundle-measurement)
+[![Security report](https://img.shields.io/badge/security-Snyk-5145a5)](https://security.snyk.io/package/npm/@piyushh62%2Fdriftwatch)
+
+[Interactive JSON playground](https://piyushh62.github.io/driftwatch/#play) · [Quick start](https://piyushh62.github.io/driftwatch/#docs) · [Report an issue](https://github.com/piyushh62/driftwatch/issues)
+
 Catch missing JSON fields and unexpected type changes in REST and GraphQL responses.
 DriftWatch learns from calls your app already makes with Fetch or Axios. It reports changes
 locally and passes the response through. No schema, API key or required runtime dependency.
@@ -216,3 +225,21 @@ symlinks, node_modules, build, dist and coverage are skipped during directory sc
 ## License
 
 MIT. See the LICENSE file included in the package.
+
+## Bundle measurement
+
+The v0.2.1 browser entry measured 2,687 bytes after minification and gzip. This excludes the Node store and CLI. Run the following after `npm ci` and `npm run build` in the repository.
+
+```sh
+node --input-type=module <<'JS'
+import { rolldown } from 'rolldown'
+import { gzipSync } from 'node:zlib'
+const build = await rolldown({ input: 'dist/index.js', platform: 'browser' })
+const { output } = await build.generate({ format: 'esm', minify: true })
+console.log(gzipSync(output[0].code).length)
+JS
+```
+
+## Updating the playground
+
+After editing the browser runtime, run `npm run build`, copy `dist/index.js` and `dist/shape.js` to `docs/runtime/`, then run `node scripts/check-demo.mjs`. CI compares the deployed modules with the build.
