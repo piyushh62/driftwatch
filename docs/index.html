@@ -11,16 +11,16 @@
 <meta property="og:url" content="https://piyushh62.github.io/driftwatch/">
 <meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=dw31"><script src="site.js?v=dw31" defer></script>
+<link rel="stylesheet" href="style.css?v=dw32"><script src="site.js?v=dw32" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"DriftWatch","programmingLanguage":"TypeScript","license":"https://opensource.org/license/mit","codeRepository":"https://github.com/piyushh62/driftwatch","url":"https://piyushh62.github.io/driftwatch/"}</script>
-<script type="module" src="demo.js?v=dw31"></script>
+<script type="module" src="demo.js?v=dw32"></script>
 <script src="search-index.js" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="bar">
 <a class="brand" href="./"><img src="logo.svg" width="32" height="32" alt="">DriftWatch</a>
 <nav><a href="guide.html">Docs</a><a href="./#play">Playground</a><a href="cli.html">CLI</a></nav>
 <button id="search" aria-label="Search documentation"><span aria-hidden="true">⌕</span> Search docs <kbd>Ctrl K</kbd></button>
-<a class="github" href="https://github.com/piyushh62/driftwatch">GitHub ↗</a><button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+<a class="github" href="https://github.com/piyushh62/driftwatch">GitHub &#8599;&#xfe0e;</a><button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
 </div></header>
 <dialog aria-label="Search documentation"><div class="query"><input type="search" aria-label="Keywords" placeholder="Search guides, options and examples…" autocomplete="off"><button id="close">Esc</button></div><div id="matches"></div></dialog>
 <main id="main"><section class="hero"><div class="pitch">
@@ -37,17 +37,39 @@
 <path d="M364 0V126" stroke="#ff9474" stroke-dasharray="4 4"/><circle cx="364" cy="27" r="11" fill="#ff926a" opacity=".22"/><circle cx="364" cy="27" r="5" fill="#ff926a"/><text x="233" y="31" font-size="13" font-family="monospace" fill="#ffb797">TYPE CHANGE</text></svg>
 <div class="lines"><div> &nbsp; {</div><div> &nbsp; &nbsp; "order": {</div><del>− &nbsp; &nbsp; "total": 99</del><ins>+ &nbsp; &nbsp; "total": "99"</ins><div> &nbsp; &nbsp; }</div><div> &nbsp; }</div></div>
 <div class="alert"><b>BREAKING</b> order.total &nbsp; number → string</div></figure></section>
-<aside><span>Zero required dependencies</span><span>2.69 kB gzip · v0.2.1</span><a id="stars" href="https://github.com/piyushh62/driftwatch">GitHub stars ↗</a><a id="downloads" href="https://www.npmjs.com/package/@piyushh62/driftwatch">Weekly downloads ↗</a></aside>
-<section id="docs"><small>DOCUMENTATION &nbsp; / &nbsp; 12 GUIDES</small><h2>What are you building?</h2><div class="cards"><a href="guide.html"><strong>{ }</strong><h3>Monitor a response ↗</h3><p>Learn a baseline and catch your first breaking change.</p></a><a href="integrations.html"><strong>↳</strong><h3>Connect a client ↗</h3><p>Wire up Fetch, Axios or a named GraphQL operation.</p></a><a href="api.html"><strong>⌘</strong><h3>Explore the API ↗</h3><p>Look up signatures, options, events and defaults.</p></a><a href="testing.html"><strong>>_</strong><h3>Check a release ↗</h3><p>Test a fixture and trace a removed field through your code.</p></a></div></section><section id="play"><small>INTERACTIVE PLAYGROUND</small><h2>Compare two JSON responses</h2>
-<p>Edit either response, then compare. Your JSON stays in this tab.</p>
-<div class="controls"><label>Sample <select id="sample"><option>Order total</option><option>Missing field</option><option>New field</option><option>Unexpected null</option><option>Same shape</option></select></label><button id="reset">Reset</button></div>
-<div class="grid"><label>Baseline<textarea id="before" spellcheck="false"></textarea></label><label>Incoming response<textarea id="after" spellcheck="false"></textarea></label></div>
-<button id="run">Compare responses →</button>
+<aside><span>Zero required dependencies</span><span>2.69 kB gzip · v0.2.1</span><a id="stars" href="https://github.com/piyushh62/driftwatch">GitHub stars &#8599;&#xfe0e;</a><a id="downloads" href="https://www.npmjs.com/package/@piyushh62/driftwatch">Weekly downloads &#8599;&#xfe0e;</a></aside>
+<section id="docs"><small>DOCUMENTATION &nbsp; / &nbsp; 12 GUIDES</small><h2>What are you building?</h2><div class="cards"><a href="guide.html"><strong>{ }</strong><h3>Monitor a response &#8599;&#xfe0e;</h3><p>Learn a baseline and catch your first breaking change.</p></a><a href="integrations.html"><strong>↳</strong><h3>Connect a client &#8599;&#xfe0e;</h3><p>Wire up Fetch, Axios or a named GraphQL operation.</p></a><a href="api.html"><strong>⌘</strong><h3>Explore the API &#8599;&#xfe0e;</h3><p>Look up signatures, options, events and defaults.</p></a><a href="testing.html"><strong>>_</strong><h3>Check a release &#8599;&#xfe0e;</h3><p>Test a fixture and trace a removed field through your code.</p></a></div></section><section id="play"><small>INTERACTIVE PLAYGROUND</small><h2>Compare two JSON responses</h2>
+<p>Choose a scenario or edit the JSON. Everything runs in your browser.</p>
+<div id="sample" role="radiogroup" aria-label="Sample scenario">
+<label><input type="radio" name="scenario" value="0" checked><span><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14l-3-3m3 3-3 3M17 14H3l3 3m-3-3 3-3"/></svg>Type change</span></label>
+<label><input type="radio" name="scenario" value="1"><span><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h10"/></svg>Missing field</span></label>
+<label><input type="radio" name="scenario" value="2"><span><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h10M10 5v10"/></svg>New field</span></label>
+<label><input type="radio" name="scenario" value="3"><span><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/></svg>Unexpected null</span></label>
+<label><input type="radio" name="scenario" value="4"><span><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l5 5L17 5"/></svg>Same shape</span></label>
+</div>
+<div class="workbench">
+<div class="tools">
+<div class="modes"><button id="preview" aria-controls="diff" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h16v12H2zM10 4v12"/></svg>Changes</button>
+<button id="edit" aria-controls="editor" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3l4 4L7 17H3zM11 5l4 4"/></svg>Edit JSON</button></div>
+<button id="reset"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg>Reset</button>
+</div>
+<div id="diff" class="pair">
+<div><h3>Baseline <span>JSON</span></h3><pre tabindex="0" aria-label="Baseline JSON" id="left"></pre></div>
+<div><h3>Incoming response <span>JSON</span></h3><pre tabindex="0" aria-label="Incoming JSON" id="right"></pre></div>
+</div>
+<div id="editor" hidden>
+<div class="pair">
+<label><span class="label">Baseline</span><textarea id="before" spellcheck="false" autocapitalize="off"></textarea></label>
+<label><span class="label">Incoming response</span><textarea id="after" spellcheck="false" autocapitalize="off"></textarea></label>
+</div>
+<div class="submit"><button id="run">Compare responses →</button></div>
+</div>
 <div id="result" role="status" aria-live="polite">Loading DriftWatch…</div>
-<div id="diff" hidden><h3>Highlighted changes</h3><p>Colors mark affected paths. Array items share a path, so a change can highlight multiple rows.</p><div class="grid"><div>Baseline<pre id="left"></pre></div><div>Incoming response<pre id="right"></pre></div></div></div>
+</div>
+<p class="note">Array elements share one path. A change can highlight more than one row. <a href="events.html">Understand alerts →</a></p>
 <noscript>Enable JavaScript to compare responses.</noscript>
 </section>
 <section id="comparison"><small>COMPARISON</small><h2>Choose the right tool</h2>
 <div class="cards"><article><h3>DriftWatch</h3><p>Learn from observed JSON. Report unexpected field and type changes while your app keeps receiving the response.</p><a href="guide.html">Set up monitoring →</a></article>
-<article><h3>Zod</h3><p>Define the rules a value must meet. Validate data before using it, including constraints like a positive price.</p><a href="https://zod.dev/">Zod documentation ↗</a></article>
-<article><h3>Ky or ofetch</h3><p>Make HTTP requests with retries and hooks. Add DriftWatch when you also want to detect changes in successful responses.</p><a href="recipes.html">See integrations →</a></article></div></section></main><footer><span>DriftWatch &nbsp; · &nbsp; MIT</span><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>
+<article><h3>Zod</h3><p>Define the rules a value must meet. Validate data before using it, including constraints like a positive price.</p><a href="https://zod.dev/">Zod documentation &#8599;&#xfe0e;</a></article>
+<article><h3>Ky or ofetch</h3><p>Make HTTP requests with retries and hooks. Add DriftWatch when you also want to detect changes in successful responses.</p><a href="recipes.html">See integrations →</a></article></div></section></main><footer><span>DriftWatch &nbsp; · &nbsp; MIT</span><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm &#8599;&#xfe0e;</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue &#8599;&#xfe0e;</a></footer></body></html>
