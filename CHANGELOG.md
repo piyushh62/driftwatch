@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 (release candidate)
+
+- Preserve learned value types when an object becomes a dictionary.
+- Add seeded JSON fuzz tests and a staged release workflow.
 
 - Expanded the documentation with searchable guides, CLI examples and a responsive JSON comparison playground.
 - Added CI checks for documentation links, runnable examples and the playground.
