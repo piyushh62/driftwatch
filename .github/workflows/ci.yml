@@ -20,7 +20,25 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - if: matrix.node == 22
+        run: npm test
+      - if: matrix.node == 24
+        run: npm run test:coverage
+      - name: Summarize coverage
+        if: always() && matrix.node == 24 && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          {
+            echo '## Source coverage'
+            echo '| Metric | Covered | Total | Percent |'
+            echo '| --- | ---: | ---: | ---: |'
+            jq -r '.total | to_entries[] | select(.key != "branchesTrue") | "| \(.key) | \(.value.covered) | \(.value.total) | \(.value.pct)% |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - if: always() && matrix.node == 24 && hashFiles('coverage/coverage-summary.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-node-24
+          path: coverage/
+          retention-days: 14
       - run: npm run build
       - run: cmp dist/index.js docs/runtime/index.js && cmp dist/shape.js docs/runtime/shape.js
       - run: node scripts/check-demo.mjs

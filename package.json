@@ -50,14 +50,16 @@
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
     "test:package": "node scripts/test-package.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.reporter=text --coverage.reporter=html --coverage.reporter=json-summary --coverage.thresholds.lines=95 --coverage.thresholds.statements=90 --coverage.thresholds.branches=90 --coverage.thresholds.functions=90"
   },
   "devDependencies": {
     "@babel/parser": "7.29.21",
+    "@babel/types": "7.29.20",
     "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
     "typescript": "7.0.2",
-    "vitest": "5.1.2",
-    "@babel/types": "7.29.20"
+    "vitest": "5.1.2"
   },
   "bin": {
     "driftwatch-impact": "dist/cli.js"
