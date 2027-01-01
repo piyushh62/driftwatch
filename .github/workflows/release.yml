@@ -37,11 +37,13 @@ jobs:
           test "$(node -p "require('./package.json').name")" = '@piyushh62/driftwatch'
           version=$(node -p "require('./package.json').version")
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          npm view @piyushh62/driftwatch versions --json > "$RUNNER_TEMP/versions.json"
+          published=$(jq -r --arg v "$version" 'if type == "array" then index($v) != null else error("invalid version list") end' "$RUNNER_TEMP/versions.json")
           if [[ -n "$REQUESTED" ]]; then
             test "$REQUESTED" = "$version"
-            npm view @piyushh62/driftwatch versions --json > "$RUNNER_TEMP/versions.json"
-            jq -e --arg v "$version" 'index($v) == null' "$RUNNER_TEMP/versions.json"
+            test "$published" = false
           fi
+          echo "published=$published" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - run: npm run typecheck
@@ -55,7 +57,14 @@ jobs:
           npm pack --pack-destination release
           cd release
           sha256sum *.tgz > SHA256SUMS
-          npm stage publish ./*.tgz --access public --ignore-scripts --dry-run
+      - name: Validate the packed manifest
+        run: |
+          tar -xOf release/*.tgz package/package.json > "$RUNNER_TEMP/packed.json"
+          jq -e --arg version "${{ steps.check.outputs.version }}" '.name == "@piyushh62/driftwatch" and .version == $version' "$RUNNER_TEMP/packed.json"
+      - name: Rehearse staging an unpublished version
+        if: steps.check.outputs.published == 'false'
+        working-directory: release
+        run: npm stage publish ./*.tgz --access public --ignore-scripts --dry-run
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-candidate
