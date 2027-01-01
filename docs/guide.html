@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriftWatch documentation | Detect API changes with Fetch</title>
+<meta name="description" content="Install DriftWatch, learn JSON baselines, interpret alerts and configure local storage.">
+<link rel="canonical" href="https://piyushh62.github.io/driftwatch/guide.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="DriftWatch documentation | Detect API changes with Fetch">
+<meta property="og:description" content="Install DriftWatch, learn JSON baselines, interpret alerts and configure local storage.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piyushh62.github.io/driftwatch/guide.html">
+<meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"><script src="site.js" defer></script>
+</head>
+<body><header><a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36">DriftWatch</a>
+<nav><a href="./#play">Playground</a><a href="guide.html">Docs</a><a href="./#comparison">Compare</a><a href="https://github.com/piyushh62/driftwatch">GitHub ↗</a></nav>
+<button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button></header>
+<main><section class="guide"><small>DOCUMENTATION &nbsp; / &nbsp; START HERE</small><h1>Monitor your first API</h1>
+<p>Use Node.js 22.12 or later. Save the example below as demo.mjs and run it with node demo.mjs.</p>
+<pre>npm install @piyushh62/driftwatch</pre>
+<pre>import { watchJson } from '@piyushh62/driftwatch'
+
+const api = watchJson({ minSamples: 1, onDrift: console.log })
+api.observe('order', { total: 99 })
+api.observe('order', { total: '99' })
+await api.flush()</pre>
+<p>Expect a breaking change for total. By default a watcher learns from 20 samples per group. Include different pages and optional fields in those samples.</p>
+<h2>Understand alerts</h2><p><b>Breaking</b> means a previously required field disappeared or a type changed. <b>Warning</b> indicates an unexpected null. <b>Info</b> covers new fields and the first value after only nulls.</p>
+<p>The default logger skips info. Set onDrift to receive every severity. Events are deduplicated per group, path and rule.</p>
+<a href="integrations.html">Axios, GraphQL and more →</a></section><section id="docs"><small>02 &nbsp; / &nbsp; QUICK START</small><h2>Watch an API with Fetch</h2>
+<p>Install the package on Node.js 22.12 or later. Create a single watcher and reuse it across calls.</p>
+<pre><code>import { watch } from '@piyushh62/driftwatch'
+
+const api = watch(fetch, {
+  routes: ['/orders/:id'],
+  onDrift: event =&gt; console.log(event)
+})
+
+const response = await api('https://api.example.com/orders/42')
+const order = await response.json()
+await api.flush()</code></pre>
+<p>Replace the example URL with your endpoint. The playground learns from one sample. The default watcher learns from 20 per group before comparing.</p>
+<details><summary>Axios and GraphQL</summary><p>Register one response interceptor on your Axios client. For GraphQL, provide a unique operationName in each JSON request to the configured path.</p><pre>import { watchAxios } from '@piyushh62/driftwatch'
+const tracker = watchAxios(client, { graphqlPaths: ['/graphql'] })
+client.interceptors.response.use(tracker.intercept)</pre></details>
+<details><summary>Pagination and optional fields</summary><p>Use optionalPaths: ['nextCursor'] to tolerate a missing cursor on the last page. A changed cursor type still triggers an alert.</p></details>
+<details><summary>Storage and privacy</summary><p>Baselines live in memory by default. Avoid secrets in labels, field names and URL paths. For dynamic object keys, configure maps. Use the Node file store only in a private directory.</p></details>
+<p><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">Full API reference on npm ↗</a></p>
+</section></main>
+<footer>DriftWatch · MIT <a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>
