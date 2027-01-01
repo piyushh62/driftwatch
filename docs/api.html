@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API reference | DriftWatch docs</title>
+<meta name="description" content="The main module exports four functions. Import fileStore separately from the Node entry point.">
+<link rel="canonical" href="https://piyushh62.github.io/driftwatch/api.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="API reference | DriftWatch docs">
+<meta property="og:description" content="The main module exports four functions. Import fileStore separately from the Node entry point.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piyushh62.github.io/driftwatch/api.html">
+<meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=dw31"><script src="site.js?v=dw31" defer></script>
+<script src="search-index.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="logo.svg" width="32" height="32" alt="">DriftWatch</a>
+<nav><a href="guide.html">Docs</a><a href="./#play">Playground</a><a href="cli.html">CLI</a></nav>
+<button id="search" aria-label="Search documentation"><span aria-hidden="true">⌕</span> Search docs <kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/piyushh62/driftwatch">GitHub ↗</a><button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+</div></header>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" aria-label="Keywords" placeholder="Search guides, options and examples…" autocomplete="off"><button id="close">Esc</button></div><div id="matches"></div></dialog>
+<main id="main"><div class="layout">
+<nav class="sidebar" aria-label="Documentation"><span class="version">v0.2.1 &nbsp; / &nbsp; Documentation</span><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a aria-current="page" href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></nav>
+<article><details class="mobile"><summary>Browse documentation</summary><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a aria-current="page" href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></details>
+<small>Reference &nbsp; / &nbsp; DriftWatch</small><h1>API reference</h1><p class="intro">The main module exports four functions. Import fileStore separately from the Node entry point.</p>
+<h2 id="watch"><a href="#watch">watch</a></h2><p>Returns a Fetch-compatible function with flush and reset. Awaiting fetch does not wait for analysis. Pass standard input and RequestInit arguments. A custom baseFetch is useful in tests.</p><div class="snippet"><div>TypeScript<button class="copy">Copy</button></div><pre><code>watch(baseFetch: typeof fetch, options?: Options): Watched</code></pre></div><h2 id="watchaxios"><a href="#watchaxios">watchAxios</a></h2><p>Returns an interceptor plus flush and reset. The client must expose getUri(config). The interceptor returns the original response object. Axios is supplied by your app.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>const { intercept, flush, reset } = watchAxios(client, options)</code></pre></div><h2 id="watchjson"><a href="#watchjson">watchJson</a></h2><p>observe queues a snapshot and returns immediately. A label must be 1–128 ASCII letters, digits, dots, underscores, colons or hyphens. Use the same label for comparable payloads. Circular data and BigInt can cause serialization errors.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>const { observe, flush, reset } = watchJson(options)
+observe(&#x27;catalog.v1&#x27;, payload)</code></pre></div><h2 id="memorystore-and-filestore"><a href="#memorystore-and-filestore">memoryStore and fileStore</a></h2><p>memoryStore() is the default per watcher. A shared store reuses baselines by key. Supply fileStore(directory) for Node persistence. See the storage guide before sharing a directory.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>import { memoryStore } from &#x27;@piyushh62/driftwatch&#x27;
+import { fileStore } from &#x27;@piyushh62/driftwatch/node&#x27;
+const temporary = memoryStore()
+const persistent = fileStore(&#x27;.drift&#x27;)</code></pre></div><h2 id="flush-and-reset"><a href="#flush-and-reset">flush and reset</a></h2><p>flush waits for submitted analysis jobs. It cannot wait for a request that has not returned yet or promises started inside your callbacks. reset drains pending analysis and clears the entire store and endpoint list. Stop incoming work before resetting.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>await tracker.flush()
+// Only after intentionally retiring every baseline in this store
+await tracker.reset()</code></pre></div><h2 id="typescript-exports"><a href="#typescript-exports">TypeScript exports</a></h2><p>The package ships declarations for Options, Watched, DriftEvent, Change, Shape, Store and Baseline. Keep this module in the browser bundle and import the Node store only in server code.</p><div class="snippet"><div>TypeScript<button class="copy">Copy</button></div><pre><code>import type { Options, DriftEvent } from &#x27;@piyushh62/driftwatch&#x27;
+const onDrift = (event: DriftEvent) =&gt; console.log(event.rule)
+const options = { minSamples: 20, onDrift } satisfies Options</code></pre></div><div class="steps"><div>← Previous<br><a href="recipes.html">SDK and framework recipes</a></div><div>Next →<br><a href="options.html">Configuration</a></div></div></article>
+<nav class="toc" aria-label="On this page"><b>On this page</b><a href="#watch">watch</a><a href="#watchaxios">watchAxios</a><a href="#watchjson">watchJson</a><a href="#memorystore-and-filestore">memoryStore and fileStore</a><a href="#flush-and-reset">flush and reset</a><a href="#typescript-exports">TypeScript exports</a><a href="https://github.com/piyushh62/driftwatch/issues">Give feedback ↗</a></nav></div></main><footer><span>DriftWatch &nbsp; · &nbsp; MIT</span><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>

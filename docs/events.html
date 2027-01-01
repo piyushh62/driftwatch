@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Events and alerts | DriftWatch docs</title>
+<meta name="description" content="Use onDrift for structured notifications. Keep the default warning logger if you only need to see breaking changes and warnings.">
+<link rel="canonical" href="https://piyushh62.github.io/driftwatch/events.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Events and alerts | DriftWatch docs">
+<meta property="og:description" content="Use onDrift for structured notifications. Keep the default warning logger if you only need to see breaking changes and warnings.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piyushh62.github.io/driftwatch/events.html">
+<meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=dw31"><script src="site.js?v=dw31" defer></script>
+<script src="search-index.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="logo.svg" width="32" height="32" alt="">DriftWatch</a>
+<nav><a href="guide.html">Docs</a><a href="./#play">Playground</a><a href="cli.html">CLI</a></nav>
+<button id="search" aria-label="Search documentation"><span aria-hidden="true">⌕</span> Search docs <kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/piyushh62/driftwatch">GitHub ↗</a><button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+</div></header>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" aria-label="Keywords" placeholder="Search guides, options and examples…" autocomplete="off"><button id="close">Esc</button></div><div id="matches"></div></dialog>
+<main id="main"><div class="layout">
+<nav class="sidebar" aria-label="Documentation"><span class="version">v0.2.1 &nbsp; / &nbsp; Documentation</span><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a aria-current="page" href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></nav>
+<article><details class="mobile"><summary>Browse documentation</summary><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a aria-current="page" href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></details>
+<small>Reference &nbsp; / &nbsp; DriftWatch</small><h1>Events and alerts</h1><p class="intro">Use onDrift for structured notifications. Keep the default warning logger if you only need to see breaking changes and warnings.</p>
+<h2 id="event-fields"><a href="#event-fields">Event fields</a></h2><p>The key identifies a response group. path points to the property, or $ for a root change. expected and actual describe kinds rather than raw field values.</p><div class="snippet"><div>Output<button class="copy">Copy</button></div><pre><code>{
+  &quot;key&quot;: &quot;GET api.example.com/orders/:id 200&quot;,
+  &quot;path&quot;: &quot;items[].price&quot;,
+  &quot;rule&quot;: &quot;type&quot;,
+  &quot;severity&quot;: &quot;breaking&quot;,
+  &quot;expected&quot;: &quot;number&quot;,
+  &quot;actual&quot;: &quot;string&quot;
+}</code></pre></div><h2 id="filter-by-severity"><a href="#filter-by-severity">Filter by severity</a></h2><p>The rules are missing, type, null and new-field. A first non-null value after an all-null baseline is informational. Filter on severity rather than assuming that every type event is breaking.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>import { watch } from &#x27;@piyushh62/driftwatch&#x27;
+const api = watch(fetch, {
+  onDrift({ severity, rule, path }) {
+    if (severity === &#x27;breaking&#x27;) console.warn(rule, path)
+  },
+  onError() { console.warn(&#x27;Monitoring failed&#x27;) }
+})</code></pre></div><h2 id="avoid-repeated-notifications"><a href="#avoid-repeated-notifications">Avoid repeated notifications</a></h2><p>One group, path and rule produces one notification until reset or a fresh baseline. Changing the actual type again may reuse that rule. Track frequency separately if you need per-request metrics.</p><h2 id="callback-failures"><a href="#callback-failures">Callback failures</a></h2><p>Store and synchronous monitoring failures are sent to onError. Handle asynchronous rejections inside your own callback. Invalid JSON and oversized bodies can be skipped without a notification.</p><div class="steps"><div>← Previous<br><a href="options.html">Configuration</a></div><div>Next →<br><a href="storage.html">Storage and privacy</a></div></div></article>
+<nav class="toc" aria-label="On this page"><b>On this page</b><a href="#event-fields">Event fields</a><a href="#filter-by-severity">Filter by severity</a><a href="#avoid-repeated-notifications">Avoid repeated notifications</a><a href="#callback-failures">Callback failures</a><a href="https://github.com/piyushh62/driftwatch/issues">Give feedback ↗</a></nav></div></main><footer><span>DriftWatch &nbsp; · &nbsp; MIT</span><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage and privacy | DriftWatch docs</title>
+<meta name="description" content="Choose how long observations should survive. In-memory state is usually enough for one long-running process.">
+<link rel="canonical" href="https://piyushh62.github.io/driftwatch/storage.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Storage and privacy | DriftWatch docs">
+<meta property="og:description" content="Choose how long observations should survive. In-memory state is usually enough for one long-running process.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piyushh62.github.io/driftwatch/storage.html">
+<meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=dw31"><script src="site.js?v=dw31" defer></script>
+<script src="search-index.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="logo.svg" width="32" height="32" alt="">DriftWatch</a>
+<nav><a href="guide.html">Docs</a><a href="./#play">Playground</a><a href="cli.html">CLI</a></nav>
+<button id="search" aria-label="Search documentation"><span aria-hidden="true">⌕</span> Search docs <kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/piyushh62/driftwatch">GitHub ↗</a><button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+</div></header>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" aria-label="Keywords" placeholder="Search guides, options and examples…" autocomplete="off"><button id="close">Esc</button></div><div id="matches"></div></dialog>
+<main id="main"><div class="layout">
+<nav class="sidebar" aria-label="Documentation"><span class="version">v0.2.1 &nbsp; / &nbsp; Documentation</span><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a aria-current="page" href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></nav>
+<article><details class="mobile"><summary>Browse documentation</summary><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a aria-current="page" href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></details>
+<small>Operations &nbsp; / &nbsp; DriftWatch</small><h1>Storage and privacy</h1><p class="intro">Choose how long observations should survive. In-memory state is usually enough for one long-running process.</p>
+<h2 id="persist-across-restarts"><a href="#persist-across-restarts">Persist across restarts</a></h2><p>Use a dedicated non-public directory. Exclude it from version control and choose an appropriate retention policy. An observation can trigger a disk write even without an alert.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>import { watch } from &#x27;@piyushh62/driftwatch&#x27;
+import { fileStore } from &#x27;@piyushh62/driftwatch/node&#x27;
+
+const api = watch(fetch, {
+  store: fileStore(&#x27;.drift/orders&#x27;),
+  onError: () =&gt; console.error(&#x27;Check the baseline directory&#x27;)
+})</code></pre></div><h2 id="implement-a-store"><a href="#implement-a-store">Implement a store</a></h2><p>The key, sample count, shape and reported rule identifiers form a versioned baseline. Use a separate namespace for each application and environment. clear must only delete the records owned by that store.</p><div class="snippet"><div>TypeScript<button class="copy">Copy</button></div><pre><code>interface Store {
+  load(key: string): Promise&lt;Baseline | undefined&gt;
+  save(key: string, baseline: Baseline): Promise&lt;void&gt;
+  clear(): Promise&lt;void&gt;
+}</code></pre></div><h2 id="multiple-workers"><a href="#multiple-workers">Multiple workers</a></h2><p>In-process ordering is per watcher and per group. Separate processes writing one directory can overwrite each other. Use isolated directories or centralize observations. A malformed JSON file causes relearning.</p><h2 id="what-may-be-sensitive"><a href="#what-may-be-sensitive">What may be sensitive</a></h2><p>The built-in stores retain structure rather than raw response bodies. URL segments, field names, labels, operation names and allowlisted query values can still identify people. Configure routes and maps first. Never use real credentials in the playground.</p><div class="steps"><div>← Previous<br><a href="events.html">Events and alerts</a></div><div>Next →<br><a href="cli.html">Impact CLI</a></div></div></article>
+<nav class="toc" aria-label="On this page"><b>On this page</b><a href="#persist-across-restarts">Persist across restarts</a><a href="#implement-a-store">Implement a store</a><a href="#multiple-workers">Multiple workers</a><a href="#what-may-be-sensitive">What may be sensitive</a><a href="https://github.com/piyushh62/driftwatch/issues">Give feedback ↗</a></nav></div></main><footer><span>DriftWatch &nbsp; · &nbsp; MIT</span><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>

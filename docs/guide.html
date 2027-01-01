@@ -1,51 +1,44 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DriftWatch documentation | Detect API changes with Fetch</title>
-<meta name="description" content="Install DriftWatch, learn JSON baselines, interpret alerts and configure local storage.">
+<title>Quick start | DriftWatch docs</title>
+<meta name="description" content="Detect a breaking change in two local JSON objects. Then monitor an endpoint without changing how callers read the response.">
 <link rel="canonical" href="https://piyushh62.github.io/driftwatch/guide.html">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<meta property="og:title" content="DriftWatch documentation | Detect API changes with Fetch">
-<meta property="og:description" content="Install DriftWatch, learn JSON baselines, interpret alerts and configure local storage.">
+<meta property="og:title" content="Quick start | DriftWatch docs">
+<meta property="og:description" content="Detect a breaking change in two local JSON objects. Then monitor an endpoint without changing how callers read the response.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://piyushh62.github.io/driftwatch/guide.html">
 <meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=a376e06"><script src="site.js?v=a376e06" defer></script>
-</head>
-<body><header><a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36">DriftWatch</a>
-<nav><a href="./#play">Playground</a><a href="guide.html">Docs</a><a href="./#comparison">Compare</a><a href="https://github.com/piyushh62/driftwatch">GitHub ↗</a></nav>
-<button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button></header>
-<main><section class="guide"><small>DOCUMENTATION &nbsp; / &nbsp; START HERE</small><h1>Monitor your first API</h1>
-<p>Use Node.js 22.12 or later. Save the example below as demo.mjs and run it with node demo.mjs.</p>
-<pre>npm install @piyushh62/driftwatch</pre>
-<pre>import { watchJson } from '@piyushh62/driftwatch'
+<link rel="stylesheet" href="style.css?v=dw31"><script src="site.js?v=dw31" defer></script>
+<script src="search-index.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="logo.svg" width="32" height="32" alt="">DriftWatch</a>
+<nav><a href="guide.html">Docs</a><a href="./#play">Playground</a><a href="cli.html">CLI</a></nav>
+<button id="search" aria-label="Search documentation"><span aria-hidden="true">⌕</span> Search docs <kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/piyushh62/driftwatch">GitHub ↗</a><button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+</div></header>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" aria-label="Keywords" placeholder="Search guides, options and examples…" autocomplete="off"><button id="close">Esc</button></div><div id="matches"></div></dialog>
+<main id="main"><div class="layout">
+<nav class="sidebar" aria-label="Documentation"><span class="version">v0.2.1 &nbsp; / &nbsp; Documentation</span><b>Start here</b><a aria-current="page" href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></nav>
+<article><details class="mobile"><summary>Browse documentation</summary><b>Start here</b><a aria-current="page" href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></details>
+<small>Start here &nbsp; / &nbsp; DriftWatch</small><h1>Quick start</h1><p class="intro">Detect a breaking change in two local JSON objects. Then monitor an endpoint without changing how callers read the response.</p>
+<h2 id="install-driftwatch"><a href="#install-driftwatch">Install DriftWatch</a></h2><p>Use Node.js 22.12 or later. The runtime includes TypeScript declarations. Choose your package manager below.</p><div class="install"><div class="managers"><button aria-pressed="true">npm</button><button aria-pressed="false">pnpm</button><button aria-pressed="false">yarn</button><button aria-pressed="false">bun</button></div><div class="command"><code>npm i @piyushh62/driftwatch</code><button class="copy">Copy</button></div></div><h2 id="run-an-offline-example"><a href="#run-an-offline-example">Run an offline example</a></h2><p>Save this as demo.mjs and run node demo.mjs. The first observation establishes a baseline. The second changes the type of the same field.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>import { watchJson } from &#x27;@piyushh62/driftwatch&#x27;
 
-const api = watchJson({ minSamples: 1, onDrift: console.log })
-api.observe('order', { total: 99 })
-api.observe('order', { total: '99' })
-await api.flush()</pre>
-<p>Expect a breaking change for total. By default a watcher learns from 20 samples per group. Include different pages and optional fields in those samples.</p>
-<h2>Understand alerts</h2><p><b>Breaking</b> means a previously required field disappeared or a type changed. <b>Warning</b> indicates an unexpected null. <b>Info</b> covers new fields and the first value after only nulls.</p>
-<p>The default logger skips info. Set onDrift to receive every severity. Events are deduplicated per group, path and rule.</p>
-<a href="integrations.html">Axios, GraphQL and more →</a></section><section id="docs"><small>02 &nbsp; / &nbsp; QUICK START</small><h2>Watch an API with Fetch</h2>
-<p>Install the package on Node.js 22.12 or later. Create a single watcher and reuse it across calls.</p>
-<pre><code>import { watch } from '@piyushh62/driftwatch'
-
-const api = watch(fetch, {
-  routes: ['/orders/:id'],
-  onDrift: event =&gt; console.log(event)
+const orders = watchJson({
+  minSamples: 1,
+  onDrift: e =&gt; console.log(e.severity, e.path, e.expected, &#x27;→&#x27;, e.actual)
 })
+orders.observe(&#x27;order&#x27;, { total: 99 })
+orders.observe(&#x27;order&#x27;, { total: &#x27;99&#x27; })
+await orders.flush()</code></pre></div><h2 id="check-the-result"><a href="#check-the-result">Check the result</a></h2><p>You should see the line below. Change the second value to 100 and run again. A different number has the same type, so the watcher stays silent.</p><div class="snippet"><div>Output<button class="copy">Copy</button></div><pre><code>breaking total number → string</code></pre></div><h2 id="move-to-real-traffic"><a href="#move-to-real-traffic">Move to real traffic</a></h2><p>Create a single watcher outside the request handler. Replace the example domain with your service. In production, start with the default 20 samples per group.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>import { watch } from &#x27;@piyushh62/driftwatch&#x27;
 
-const response = await api('https://api.example.com/orders/42')
-const order = await response.json()
-await api.flush()</code></pre>
-<p>Replace the example URL with your endpoint. The playground learns from one sample. The default watcher learns from 20 per group before comparing.</p>
-<details><summary>Axios and GraphQL</summary><p>Register one response interceptor on your Axios client. For GraphQL, provide a unique operationName in each JSON request to the configured path.</p><pre>import { watchAxios } from '@piyushh62/driftwatch'
-const tracker = watchAxios(client, { graphqlPaths: ['/graphql'] })
-client.interceptors.response.use(tracker.intercept)</pre></details>
-<details><summary>Pagination and optional fields</summary><p>Use optionalPaths: ['nextCursor'] to tolerate a missing cursor on the last page. A changed cursor type still triggers an alert.</p></details>
-<details><summary>Storage and privacy</summary><p>Baselines live in memory by default. Avoid secrets in labels, field names and URL paths. For dynamic object keys, configure maps. Use the Node file store only in a private directory.</p></details>
-<p><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">Full API reference on npm ↗</a></p>
-</section></main>
-<footer>DriftWatch · MIT <a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>
+const api = watch(fetch, { routes: [&#x27;/orders/:id&#x27;] })
+export async function getOrder(id) {
+  const res = await api(&#x27;https://api.example.com/orders/&#x27; + encodeURIComponent(id))
+  if (!res.ok) throw new Error(&#x27;HTTP &#x27; + res.status)
+  return res.json()
+}</code></pre></div><h2 id="before-deployment"><a href="#before-deployment">Before deployment</a></h2><p>Observe a mix of responses, including empty results and the last page. Configure expected variations before learning. Call await api.flush() before a short job exits.</p><div class="steps"><div></div><div>Next →<br><a href="concepts.html">How detection works</a></div></div></article>
+<nav class="toc" aria-label="On this page"><b>On this page</b><a href="#install-driftwatch">Install DriftWatch</a><a href="#run-an-offline-example">Run an offline example</a><a href="#check-the-result">Check the result</a><a href="#move-to-real-traffic">Move to real traffic</a><a href="#before-deployment">Before deployment</a><a href="https://github.com/piyushh62/driftwatch/issues">Give feedback ↗</a></nav></div></main><footer><span>DriftWatch &nbsp; · &nbsp; MIT</span><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>

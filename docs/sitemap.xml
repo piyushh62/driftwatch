@@ -1,1 +1,15 @@
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://piyushh62.github.io/driftwatch/</loc></url><url><loc>https://piyushh62.github.io/driftwatch/guide.html</loc></url><url><loc>https://piyushh62.github.io/driftwatch/integrations.html</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://piyushh62.github.io/driftwatch/</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/guide.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/concepts.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/integrations.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/graphql.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/recipes.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/api.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/options.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/events.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/storage.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/cli.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/testing.html</loc></url>
+<url><loc>https://piyushh62.github.io/driftwatch/troubleshooting.html</loc></url>
+</urlset>

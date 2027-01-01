@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GraphQL and REST variants | DriftWatch docs</title>
+<meta name="description" content="Keep different operations and query shapes from teaching the same baseline.">
+<link rel="canonical" href="https://piyushh62.github.io/driftwatch/graphql.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="GraphQL and REST variants | DriftWatch docs">
+<meta property="og:description" content="Keep different operations and query shapes from teaching the same baseline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piyushh62.github.io/driftwatch/graphql.html">
+<meta property="og:image" content="https://piyushh62.github.io/driftwatch/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=dw31"><script src="site.js?v=dw31" defer></script>
+<script src="search-index.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="logo.svg" width="32" height="32" alt="">DriftWatch</a>
+<nav><a href="guide.html">Docs</a><a href="./#play">Playground</a><a href="cli.html">CLI</a></nav>
+<button id="search" aria-label="Search documentation"><span aria-hidden="true">⌕</span> Search docs <kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/piyushh62/driftwatch">GitHub ↗</a><button id="theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+</div></header>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" aria-label="Keywords" placeholder="Search guides, options and examples…" autocomplete="off"><button id="close">Esc</button></div><div id="matches"></div></dialog>
+<main id="main"><div class="layout">
+<nav class="sidebar" aria-label="Documentation"><span class="version">v0.2.1 &nbsp; / &nbsp; Documentation</span><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a aria-current="page" href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></nav>
+<article><details class="mobile"><summary>Browse documentation</summary><b>Start here</b><a href="guide.html">Quick start</a><a href="concepts.html">How detection works</a><b>Clients</b><a href="integrations.html">Fetch and Axios</a><a aria-current="page" href="graphql.html">GraphQL and REST variants</a><a href="recipes.html">SDK and framework recipes</a><b>Reference</b><a href="api.html">API reference</a><a href="options.html">Configuration</a><a href="events.html">Events and alerts</a><b>Operations</b><a href="storage.html">Storage and privacy</a><a href="cli.html">Impact CLI</a><a href="testing.html">Testing and CI</a><a href="troubleshooting.html">Troubleshooting</a></details>
+<small>Clients &nbsp; / &nbsp; DriftWatch</small><h1>GraphQL and REST variants</h1><p class="intro">Keep different operations and query shapes from teaching the same baseline.</p>
+<h2 id="named-graphql-operations"><a href="#named-graphql-operations">Named GraphQL operations</a></h2><p>Use the exact GraphQL path. Include operationName in the GET query or in a JSON string passed as init.body for POST. Use different names for different selection sets.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>import { watch } from &#x27;@piyushh62/driftwatch&#x27;
+const api = watch(fetch, { graphqlPaths: [&#x27;/graphql&#x27;] })
+await api(&#x27;https://api.example.com/graphql&#x27;, {
+  method: &#x27;POST&#x27;,
+  headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; },
+  body: JSON.stringify({
+    operationName: &#x27;OrderSummary&#x27;,
+    query: &#x27;query OrderSummary { orders { id total } }&#x27;
+  })
+})</code></pre></div><h2 id="skipped-operations"><a href="#skipped-operations">Skipped operations</a></h2><p>Anonymous queries, batches and opaque POST Request bodies are skipped on configured paths. A monitored reply must contain data. A nonempty errors array skips even partial data. Names must match the pattern below.</p><div class="snippet"><div>Output<button class="copy">Copy</button></div><pre><code>^[_a-zA-Z][_a-zA-Z0-9]{0,127}$</code></pre></div><h2 id="separate-rest-variants"><a href="#separate-rest-variants">Separate REST variants</a></h2><p>Only declared query parameters split the group. A missing parameter uses the default group. A repeated or unlisted value for a configured parameter skips the observation. Never include tokens among variant values.</p><div class="snippet"><div>JavaScript<button class="copy">Copy</button></div><pre><code>const api = watch(fetch, {
+  routes: [&#x27;/users/:slug&#x27;],
+  variants: { view: [&#x27;summary&#x27;, &#x27;detail&#x27;] },
+  optionalPaths: [&#x27;nextCursor&#x27;, &#x27;items[].subtitle&#x27;]
+})</code></pre></div><h2 id="optional-pagination"><a href="#optional-pagination">Optional pagination</a></h2><p>A missing nextCursor on the last page is allowed with these settings. A change from a string to a number still produces an alert. The policy applies to the whole watcher. Use separate watchers for unrelated APIs.</p><div class="steps"><div>← Previous<br><a href="integrations.html">Fetch and Axios</a></div><div>Next →<br><a href="recipes.html">SDK and framework recipes</a></div></div></article>
+<nav class="toc" aria-label="On this page"><b>On this page</b><a href="#named-graphql-operations">Named GraphQL operations</a><a href="#skipped-operations">Skipped operations</a><a href="#separate-rest-variants">Separate REST variants</a><a href="#optional-pagination">Optional pagination</a><a href="https://github.com/piyushh62/driftwatch/issues">Give feedback ↗</a></nav></div></main><footer><span>DriftWatch &nbsp; · &nbsp; MIT</span><a href="https://www.npmjs.com/package/@piyushh62/driftwatch">npm ↗</a><a href="https://github.com/piyushh62/driftwatch/issues">Report an issue ↗</a></footer></body></html>

@@ -57,11 +57,5 @@ byId('run').onclick = compare;
 byId('reset').onclick = reset;
 byId('sample').onchange = reset;
 for (const id of ['before', 'after']) byId(id).oninput = () => { invalidate(); display('Compare again to update the result.'); };
-byId('copy').onclick = async event => {
-  const button = event.currentTarget;
-  try {
-    await navigator.clipboard.writeText('npm i @piyushh62/driftwatch');
-    button.textContent = 'Copied';
-  } catch { button.textContent = 'Select text to copy'; }
-};
+// Installation controls live in site.js.
 reset();
