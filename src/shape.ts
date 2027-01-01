@@ -15,9 +15,10 @@ const ID_PATTERNS = [
   /^[0-9a-f]{12,}$/i,
   /^[a-z]+_\d{3,}$/i,
   /^(?=(?:.*\d){3})[\w-]{16,}$/,
-  /@/,
 ];
-export const isIdLike = (text: string) => ID_PATTERNS.some((p) => p.test(text));
+// Email addresses only: keys such as "@type" or "@odata.context" are ordinary field names.
+const EMAIL = /^[^@\s]+@(?!odata\.)[^@\s]+\.[a-z]{2,}$/i;
+export const isIdLike = (text: string) => EMAIL.test(text) || ID_PATTERNS.some((p) => p.test(text));
 export const emptyShape = (): Shape => ({ n: 0, kinds: [], objects: 0 });
 
 const kindOf = (v: unknown): Kind => (v === null ? 'null' : Array.isArray(v) ? 'array' : (typeof v as Kind));
@@ -58,7 +59,9 @@ export function compare(shape: Shape, value: unknown, maps: string[], minSeen: n
   const kind = kindOf(value);
   if (!shape.kinds.includes(kind)) {
     const isNull = kind === 'null';
-    out.push({ path: path || '$', rule: isNull ? 'null' : 'type', severity: isNull ? 'warning' : 'breaking',
+    // A field that has only ever been null has no type to break yet.
+    const onlyNull = shape.kinds.length === 1 && shape.kinds[0] === 'null';
+    out.push({ path: path || '$', rule: isNull ? 'null' : 'type', severity: isNull ? 'warning' : onlyNull ? 'info' : 'breaking',
       expected: shape.kinds.join(' | '), actual: kind });
     return out;
   }

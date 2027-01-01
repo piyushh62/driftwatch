@@ -14,7 +14,7 @@ export function fileStore(dir: string): Store {
         const data = JSON.parse(await readFile(file(key), 'utf8')) as Baseline;
         return data.v === 1 ? data : undefined;
       } catch (error) {
-        if (missing(error)) return undefined;
+        if (missing(error) || error instanceof SyntaxError) return undefined; // corrupt file: relearn
         throw error;
       }
     },

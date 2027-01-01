@@ -14,6 +14,7 @@ export interface Options {
   routes?: string[];
   maps?: string[];
   maxBodyBytes?: number;
+  maxEndpoints?: number;
   onDrift?: (event: DriftEvent) => void;
   onError?: (error: unknown) => void;
 }
@@ -39,7 +40,7 @@ function normalisePath(pathname: string, routes: string[]): string {
     .map((part) => {
       let text = part;
       try { text = decodeURIComponent(part); } catch { /* keep the raw segment */ }
-      return isIdLike(text) ? ':id' : part;
+      return text.includes('@') || isIdLike(text) ? ':id' : part;
     })
     .join('/');
 }
@@ -69,7 +70,7 @@ async function readJson(response: Response, limit: number): Promise<{ value: unk
 
 export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
   const {
-    store = memoryStore(), minSamples = 20, routes = [], maps = [], maxBodyBytes = 1_000_000,
+    store = memoryStore(), minSamples = 20, routes = [], maps = [], maxBodyBytes = 1_000_000, maxEndpoints = 500,
     onDrift = (e: DriftEvent) => {
       if (e.severity === 'info') return; // new fields are too noisy to log by default
       console.warn(`[driftwatch] ${e.severity} ${e.key} ${e.path}: ${e.expected} -> ${e.actual}`);
@@ -78,6 +79,17 @@ export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
   } = options;
   const pending = new Set<Promise<void>>();
   const queues = new Map<string, Promise<void>>();
+  const endpoints = new Set<string>();
+  let full = false;
+
+  // Bounds memory when URLs contain slugs that are not grouped by a route pattern.
+  function admit(key: string): boolean {
+    if (endpoints.has(key)) return true;
+    if (endpoints.size < maxEndpoints) return !!endpoints.add(key);
+    if (!full) console.warn(`[driftwatch] more than ${maxEndpoints} endpoints; new ones are ignored. Add "routes" patterns.`);
+    full = true;
+    return false;
+  }
   const report = (error: unknown) => { try { onError(error); } catch { /* never throw into the app */ } };
 
   async function analyse(key: string, value: unknown) {
@@ -110,11 +122,13 @@ export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
         const url = new URL(request ? request.url : String(input), globalThis.location?.href);
         const method = (init?.method ?? request?.method ?? 'GET').toUpperCase();
         const key = `${method} ${url.host}${normalisePath(url.pathname, routes)} ${response.status}`;
+        if (!admit(key)) return response;
         const job: Promise<void> = readJson(response.clone(), maxBodyBytes)
           .then((body) => {
             if (!body) return;
             const next = (queues.get(key) ?? Promise.resolve()).then(() => analyse(key, body.value)).catch(report);
             queues.set(key, next);
+            void next.then(() => { if (queues.get(key) === next) queues.delete(key); });
             return next;
           })
           .catch(report)
@@ -128,6 +142,6 @@ export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
   }) as Watched;
 
   watched.flush = async () => { while (pending.size) await Promise.all(pending); };
-  watched.reset = async () => { await watched.flush(); await store.clear(); };
+  watched.reset = async () => { await watched.flush(); await store.clear(); endpoints.clear(); full = false; };
   return watched;
 }

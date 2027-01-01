@@ -1,7 +1,10 @@
 {
   "name": "@piyushh62/driftwatch",
   "version": "0.1.0",
-  "description": "Passive, local-only API response drift watcher for fetch",
+  "description": "Detect breaking API response changes (type changes, missing fields) from real traffic. A zero-dependency fetch wrapper, no schemas to write.",
+  "keywords": ["api", "drift", "api-drift", "schema-drift", "fetch", "typescript", "api-monitoring", "api-contract", "breaking-changes", "runtime-validation"],
+  "homepage": "https://github.com/piyushh62/driftwatch#readme",
+  "bugs": "https://github.com/piyushh62/driftwatch/issues",
   "license": "MIT",
   "author": "Piyush Senjaliya",
   "repository": { "type": "git", "url": "git+https://github.com/piyushh62/driftwatch.git" },
