@@ -28,3 +28,9 @@ cp dist/index.js dist/shape.js docs/runtime/
 - Preserve the caller's original HTTP response. Keep Node-specific imports out of the browser entry point.
 - For UI changes, check keyboard navigation, both themes and a narrow mobile screen. Include screenshots when helpful.
 - List the checks you ran and any limitations. Keep release version changes separate from routine fixes.
+
+## Coverage and security checks
+
+Run `npm run test:coverage` on Node 24. Open `coverage/index.html` for the line report. The gate covers all TypeScript files under `src/`, including the CLI. Minimums are 95% for lines and 90% each for branches, statements and functions. The README coverage badge states the minimum. See the CI job summary for measured percentages and download the HTML artifact within 14 days.
+
+The OpenSSF Scorecard workflow runs on main pushes, weekly and on manual dispatch. Its badge reports workflow status. Check the run summary for individual scores and the JSON artifact for supporting details. Artifacts expire after 30 days. Results are not submitted to the external Scorecard API.
