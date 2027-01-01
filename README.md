@@ -1,25 +1,80 @@
-# @piyushh62/driftwatch
+# DriftWatch — API schema drift detection for JavaScript and TypeScript
 
-**Detect breaking API response changes at runtime**, without writing schemas. Warns when a JSON API stops looking the way it did. It wraps `fetch`, learns response shapes from
-real traffic and keeps everything local. No dependencies, no config file. **Early version.**
+Catch missing JSON fields and unexpected type changes in REST and GraphQL responses.
+DriftWatch learns from calls your app already makes with Fetch or Axios. It reports changes
+locally and passes the response through. No schema, API key or required runtime dependency.
 
-    npm install @piyushh62/driftwatch
+## Install
 
-```ts
-import { watch } from '@piyushh62/driftwatch';
-import { fileStore } from '@piyushh62/driftwatch/node';
-
-const api = watch(fetch, { store: fileStore('.drift') });
-await api('https://api.example.com/users/1'); // same result as fetch
+```sh
+npm install @piyushh62/driftwatch
 ```
 
-Options: `store`, `minSamples` (20), `routes`, `maps`, `maxBodyBytes` (1 MB), `maxEndpoints` (500), `onDrift`, `onError`.
+Node.js 22.12+ · TypeScript declarations included · MIT
 
-By default only breaking changes and warnings are logged. Pass `onDrift` to receive new fields too.
+## See a breaking change offline
+
+Save as `demo.mjs` and run `node demo.mjs`. This example needs no server.
+
+```js
+import { watchJson } from '@piyushh62/driftwatch';
+
+const orders = watchJson({
+  minSamples: 1,
+  onDrift: e => console.log(e.severity, e.path, e.expected, '->', e.actual),
+});
+
+orders.observe('order', { total: 42 });
+orders.observe('order', { total: '42' });
+await orders.flush();
+```
+
+Expected output
+
+```text
+breaking total number -> string
+```
+
+The demo learns from one sample. In an app, start with the default **20 samples per group**
+and include representative responses such as the last page of a list.
+
+## Monitor a REST API with Fetch
+
+```js
+import { watch } from '@piyushh62/driftwatch';
+
+const api = watch(fetch, { routes: ['/users/:id'] });
+
+export async function getUser(id) {
+  const response = await api('https://api.example.com/users/' + encodeURIComponent(id));
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json();
+}
+```
+
+Replace the example host with your own. Create one watcher outside request handlers.
+Only JSON and `+json` responses are observed. Method, host, normalized path and exact status
+form the default group. A 404 response therefore learns separately from a 200 response.
+
+## Understand the alerts
+
+| What changed | Severity | Example |
+| --- | --- | --- |
+| Previously required field disappeared | breaking | `user.id` is missing |
+| Unexpected non-null type | breaking | `price` changed from number to string |
+| First unexpected null | warning | `email` is now null |
+| New field or first value after only nulls | info | `nickname` appeared |
+
+Default logging skips info. Supply `onDrift` to replace logging and get all levels.
+Events contain `key`, `path`, `rule`, `severity`, `expected` and `actual`. A missing field is
+flagged only when it appeared in every learned instance of its parent and that parent
+has enough samples. A successful learning period cannot prove a field is required.
 
 ## Reduce noisy alerts
 
 ```ts
+import { watch } from '@piyushh62/driftwatch';
+
 const api = watch(fetch, {
   graphqlPaths: ['/graphql'],
   variants: { type: ['list', 'detail'] },
@@ -61,6 +116,72 @@ await tracker.flush(); // price changed from number to string
 Pass parsed JSON and a stable non-sensitive label. This checks structure only. No model or MCP connection is required. Axios and direct observations serialize data synchronously before applying the byte limit. Avoid very large objects. Labels, operation names, URL paths, selected variant values and field names can appear in storage and alerts. Never use secrets in them.
 
 
+## Client and validation recipes
+
+| Already using | Where to observe |
+| --- | --- |
+| Ky | Pass `watch(fetch)` as the `fetch` option to `ky.create` for REST calls. |
+| ofetch | Call `tracker.observe('catalog', data)` on the parsed result. |
+| TanStack Query | Use a shared watched Fetch client inside `queryFn`. Cache hits make no new HTTP observation. |
+| Zod | Observe raw JSON before parsing so a transform or stripped field cannot hide a change. |
+
+For example, keep explicit validation for rules like positive prices. DriftWatch observes
+structural changes, so a negative number can still match a numeric baseline.
+
+```js
+import { z } from 'zod';
+import { watchJson } from '@piyushh62/driftwatch';
+
+const tracker = watchJson();
+const product = z.object({ price: z.number().positive() });
+
+export function parseProduct(raw) {
+  tracker.observe('product', raw);
+  return product.parse(raw);
+}
+```
+
+Install only the integrations you use. These libraries are supplied by your application.
+
+## Options and storage
+
+All three watchers accept the same options. URL grouping options apply only to HTTP clients.
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `minSamples` | 20 | Learn before comparing each group. |
+| `routes` | [] | Group slugs with patterns like `/users/:id`. |
+| `maps` | [] | Treat dynamic object keys as data at paths like `usersByName`. |
+| `graphqlPaths` | [] | Separate named operations on exact URL paths. |
+| `variants` | {} | Split groups by allowlisted query values. |
+| `optionalPaths` | [] | Ignore missing fields at exact paths. |
+| `maxBodyBytes` | 1,000,000 | Skip large bodies. Fetch reads a clone up to this limit. |
+| `maxEndpoints` | 500 | Stop admitting new groups at this limit until reset. |
+| `store` | memory | Supply a store with async `load(key)`, `save(key, baseline)` and `clear()`. |
+| `onDrift` | console warning | Receive each new event. |
+| `onError` | silent | Handle monitoring errors such as store failures. |
+
+For persistence on Node.js, use a dedicated directory outside your public web root.
+
+```js
+import { watch } from '@piyushh62/driftwatch';
+import { fileStore } from '@piyushh62/driftwatch/node';
+
+const api = watch(fetch, { store: fileStore('.drift') });
+```
+
+Call `await api.flush()` before a short-lived process exits. `await api.reset()` clears
+**all groups in the store**, including those shared with other watchers. Use separate
+stores where isolation matters. File storage can write on each learned response.
+
+## Troubleshooting
+
+- **No alert?** Check the sample count, status, JSON content type, size and endpoint cap.
+  Pass `onError: console.error` during local debugging and call `flush()` in tests.
+- **Too many alerts?** Separate variants first. Mark only genuinely optional paths.
+- **Unexpected grouping?** Numeric IDs are normalized. Configure explicit routes for slugs.
+  Never place secrets in path segments or labels. Keep baseline files out of source control.
+
 ## Find possible call sites after an alert
 
 The optional CLI parses local JS, JSX, TS and TSX without running your code.
@@ -83,7 +204,7 @@ symlinks, node_modules, build, dist and coverage are skipped during directory sc
 
 ## Limitations
 
-- Each change is reported once per endpoint and path. Call `api.reset()` to learn again.
+- Each change is reported once per group, path and rule. Call `api.reset()` to learn again.
 - Fetch smoke-tested in Chromium 158. Other browsers remain unverified.
 - Nothing is reported until an endpoint has `minSamples` responses.
 - Plain slugs (`/users/rahul`) need a `routes` pattern. Name-like object keys need a `maps` entry,
@@ -92,11 +213,6 @@ symlinks, node_modules, build, dist and coverage are skipped during directory sc
 - A field that was always `null` while learning has no known type, so its first value is only `info`.
 - Several processes sharing one store: the last write wins. The memory store forgets on restart.
 
-## Develop
+## License
 
-    npm ci
-    npm run typecheck
-    npm test
-    npm run build
-
-Similar tools are listed in [docs/STEP0.md](docs/STEP0.md).
+MIT. See the LICENSE file included in the package.
