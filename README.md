@@ -18,6 +18,7 @@ Options: `store`, `minSamples` (20), `routes`, `maps`, `maxBodyBytes` (1 MB), `o
 - Nothing is reported until an endpoint has `minSamples` responses.
 - Plain slugs (`/users/rahul`) need a `routes` pattern. Name-like object keys need a `maps` entry,
   otherwise they are stored as field names.
+- An object with more than 200 keys is treated as a map, so its field names are not checked.
 - A field that was always `null` while learning is reported when it first gets a value.
 - Several processes sharing one store: the last write wins. The memory store forgets on restart.
 
