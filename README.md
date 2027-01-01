@@ -243,3 +243,7 @@ JS
 ## Updating the playground
 
 After editing the browser runtime, run `npm run build`, copy `dist/index.js` and `dist/shape.js` to `docs/runtime/`, then run `node scripts/check-demo.mjs`. CI compares the deployed modules with the build.
+
+## Project resources
+
+[Contributing](https://github.com/piyushh62/driftwatch/blob/main/CONTRIBUTING.md) · [Security reporting](https://github.com/piyushh62/driftwatch/blob/main/SECURITY.md) · [Changelog](https://github.com/piyushh62/driftwatch/blob/main/CHANGELOG.md)

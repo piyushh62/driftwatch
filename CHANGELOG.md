@@ -1,0 +1,21 @@
+# Changelog
+
+## Unreleased
+
+- Expanded the documentation with searchable guides, CLI examples and a responsive JSON comparison playground.
+- Added CI checks for documentation links, runnable examples and the playground.
+
+## [0.2.1](https://www.npmjs.com/package/@piyushh62/driftwatch/v/0.2.1)
+
+- Added a self-contained npm guide with an offline example, configuration reference and troubleshooting steps.
+- Added a prepack build and an isolated consumer test for the packaged README example.
+
+## [0.2.0](https://www.npmjs.com/package/@piyushh62/driftwatch/v/0.2.0)
+
+- Added Axios monitoring, direct JSON observations, named GraphQL operations, query variants and optional field paths.
+- Added the optional impact CLI for finding candidate JavaScript and TypeScript property reads.
+- Improved handling of metadata fields, initially null values and malformed baseline files. Bounded endpoint admission.
+
+## [0.1.0](https://www.npmjs.com/package/@piyushh62/driftwatch/v/0.1.0)
+
+- Introduced Fetch response monitoring, in-memory baselines and a Node file store.
