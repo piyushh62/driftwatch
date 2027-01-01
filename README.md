@@ -61,10 +61,30 @@ await tracker.flush(); // price changed from number to string
 Pass parsed JSON and a stable non-sensitive label. This checks structure only. No model or MCP connection is required. Axios and direct observations serialize data synchronously before applying the byte limit. Avoid very large objects. Labels, operation names, URL paths, selected variant values and field names can appear in storage and alerts. Never use secrets in them.
 
 
+## Find possible call sites after an alert
+
+The optional CLI parses local JS, JSX, TS and TSX without running your code.
+Install the parser in the same project. Runtime monitoring does not import it.
+
+```sh
+npm install -D @babel/parser@7.29.21
+npx driftwatch-impact user.name src
+npx driftwatch-impact 'result.items[].price' src --fail-on-match
+```
+
+If a response lost `name` and your code stores that response in `user`, search for `user.name`.
+Each match prints one JSON line with a file, 1-based line and column. Exit status is 0 on success,
+1 on a match with `--fail-on-match`, or 2 for errors including invalid syntax and empty directories.
+
+This is a candidate list for review. It matches syntax such as `user?.name` and `user["name"]`.
+Unrelated variables with the same name can match. Aliases, destructuring, dynamic keys and data flow
+between files are outside its scope. Array paths match literal numeric indexes. Hidden directories,
+symlinks, node_modules, build, dist and coverage are skipped during directory scans.
+
 ## Limitations
 
 - Each change is reported once per endpoint and path. Call `api.reset()` to learn again.
-- Not tested in browsers yet.
+- Fetch smoke-tested in Chromium 158. Other browsers remain unverified.
 - Nothing is reported until an endpoint has `minSamples` responses.
 - Plain slugs (`/users/rahul`) need a `routes` pattern. Name-like object keys need a `maps` entry,
   otherwise they are stored as field names.
