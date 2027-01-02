@@ -12,6 +12,7 @@ function pathOf(node: Node): string | undefined {
   if (!node.computed && prop.type === 'Identifier') return base + '.' + prop.name;
   if (node.computed && prop.type === 'NumericLiteral') return base + '[]';
   if (node.computed && prop.type === 'StringLiteral' && /^[\w$]+$/.test(prop.value)) return base + '.' + prop.value;
+  return undefined;
 }
 
 export function candidates(filename: string, source: string, target: string) {

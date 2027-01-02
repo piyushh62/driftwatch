@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.2 (release candidate)
+## [0.2.2](https://github.com/piyushh62/driftwatch/releases/tag/v0.2.2)
 
 - Preserve learned value types when an object becomes a dictionary.
 - Add seeded JSON fuzz tests and a staged release workflow.
