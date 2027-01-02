@@ -1,4 +1,6 @@
 window.dwIndex = [
+ ["JSON to schema","Generate from JSON samples","contracts.html","TypeScript Zod JSON Schema OpenAPI contract generator"],
+ ["API","CI contract checks","api.html#tools","driftwatch-check diff HTML reports resetEndpoint confirmations"],
  [
   "Quick start",
   "Install DriftWatch",

@@ -1,0 +1,15 @@
+.generator{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,3vw,24px);margin:24px 0;box-shadow:0 10px 32px #0e302309}
+.generator .line,#formats{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.generator .line{justify-content:space-between}
+.generator label{font-size:15px;font-weight:650}
+.generator textarea{display:block;box-sizing:border-box;width:100%;height:155px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:14px/1.6 var(--mono);padding:14px;margin:8px 0}
+.generator button{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px 12px;font-size:14px;font-weight:550}
+.generator button:hover{border-color:var(--mint)}
+.generator button:disabled{opacity:.5;cursor:default}
+.generator button[aria-pressed=true],.generator #save{color:#fff;background:#006d52;border-color:#006d52}
+#formats{margin:18px 0 10px}
+#sample-status{font:13px/1.5 var(--mono);color:var(--mint);min-height:20px}
+.generator .snippet{margin:12px 0}
+.generator .snippet pre{min-height:78px;max-height:380px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.generator .snippet .copy{color:#e7fff6;background:transparent;border-color:#627771}
+@media(max-width:520px){#formats{display:grid;grid-template-columns:1fr 1fr}.generator textarea{font-size:16px}}
