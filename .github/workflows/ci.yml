@@ -40,7 +40,7 @@ jobs:
           path: coverage/
           retention-days: 14
       - run: npm run build
-      - run: cmp dist/index.js docs/runtime/index.js && cmp dist/shape.js docs/runtime/shape.js
+      - run: cmp dist/index.js docs/runtime/index.js && cmp dist/shape.js docs/runtime/shape.js && cmp dist/tools.js docs/runtime/tools.js
       - run: node scripts/check-demo.mjs
       - run: node scripts/check-docs.mjs
       - run: npm run test:package
