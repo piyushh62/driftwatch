@@ -7,7 +7,7 @@
 [![OpenSSF Scorecard workflow](https://github.com/piyushh62/driftwatch/actions/workflows/scorecard.yml/badge.svg?branch=main)](https://github.com/piyushh62/driftwatch/actions/workflows/scorecard.yml)
 [![Line coverage threshold](https://img.shields.io/badge/line_coverage_gate-95%25-257555)](https://github.com/piyushh62/driftwatch/actions/workflows/ci.yml)
 [![Required dependencies](https://img.shields.io/badge/required_dependencies-0-257555)](https://www.npmjs.com/package/@piyushh62/driftwatch?activeTab=dependencies)
-[![Browser entry gzip size](https://img.shields.io/badge/v0.2.1_browser_gzip-2.69_kB-257555)](#bundle-measurement)
+[![Browser entry gzip size](https://img.shields.io/badge/v0.3.0_browser_gzip-3.04_kB-257555)](#bundle-measurement)
 [![Security report](https://img.shields.io/badge/security-Snyk-5145a5)](https://security.snyk.io/package/npm/@piyushh62%2Fdriftwatch)
 
 [Interactive JSON playground](https://piyushh62.github.io/driftwatch/#play) · [Quick start](https://piyushh62.github.io/driftwatch/#docs) · [Report an issue](https://github.com/piyushh62/driftwatch/issues)
@@ -166,6 +166,7 @@ All three watchers accept the same options. URL grouping options apply only to H
 | `maps` | [] | Treat dynamic object keys as data at paths like `usersByName`. |
 | `graphqlPaths` | [] | Separate named operations on exact URL paths. |
 | `variants` | {} | Split groups by allowlisted query values. |
+| `confirmations` | 1 | Consecutive responses needed for warning and breaking alerts. |
 | `optionalPaths` | [] | Ignore missing fields at exact paths. |
 | `maxBodyBytes` | 1,000,000 | Skip large bodies. Fetch reads a clone up to this limit. |
 | `maxEndpoints` | 500 | Stop admitting new groups at this limit until reset. |
@@ -185,6 +186,67 @@ const api = watch(fetch, { store: fileStore('.drift') });
 Call `await api.flush()` before a short-lived process exits. `await api.reset()` clears
 **all groups in the store**, including those shared with other watchers. Use separate
 stores where isolation matters. File storage can write on each learned response.
+
+## Confirm a change or reset one route (0.3.0)
+
+Set `confirmations: 2` to require two consecutive analyzed responses with the same
+path, rule and actual type before reporting a warning or breaking change. A clean
+response clears the streak. Multiple matching rows in one array count once.
+Additive changes are learned immediately. Counters live in memory per watcher.
+Baseline learning still pauses for breaking changes and unexpected nulls.
+
+Use the exact `event.key` from a drift callback to relearn one group. For example,
+`await orders.resetEndpoint('JSON order')` resets the example above. Fetch and Axios
+use keys such as `GET api.example.com/orders/:id 200`. Use the emitted key for query
+variants and GraphQL. Built-in stores support deletion. Custom stores must implement
+`delete(key): Promise<void>` for this method. Unsupported stores reject the request
+without clearing other groups. Coordinate resets across watchers sharing a store.
+
+## Generate contracts from example responses (0.3.0)
+
+```js
+import { contracts, diff, htmlReport } from '@piyushh62/driftwatch/tools';
+
+const baseline = [{ total: 42, note: 'ready' }, { total: 10 }];
+const { jsonSchema, openapi, typescript, zod } = contracts(baseline);
+const changes = diff(baseline, { total: '42' });
+console.log(typescript); // export type ApiResponse = { "total": number; "note"?: string };
+const html = htmlReport(changes);
+```
+
+Pass a nonempty array of JSON samples. Wrap a single array response in another array.
+Fields present in every observed object are required. Mixed types become unions.
+Empty arrays have unknown items. Use the optional second argument to `contracts`
+or third argument to `diff` for dictionary paths such as `['prices']`.
+The outputs are JSON Schema 2020-12, an OpenAPI 3.1 document containing
+`components.schemas.ApiResponse`, TypeScript source and Zod 4 source.
+Only consumers running the generated validator need Zod. Review inferred shapes
+before adopting them. Examples cannot establish every valid variant, URL or status.
+Use synthetic fixtures. Reports contain field names, which can be sensitive.
+
+## Fail CI on a breaking change (0.3.0)
+
+With DriftWatch installed and locked, run the following after checkout and Node setup.
+Supply one JSON response per file, using a reviewed baseline and a fresh test fixture.
+The command compares local files without calling an external API.
+
+```yaml
+- run: npm ci
+- run: ./node_modules/.bin/driftwatch-check baseline.json current.json --html drift.html
+- uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+  if: always() && hashFiles('drift.html') != ''
+  with:
+    name: drift-report
+    path: drift.html
+```
+
+Exit 0 means no breaking changes, 1 means breaking changes and 2 indicates a
+usage or file error. Standard output contains a JSON change list. The optional
+HTML file must be a new path. New fields and unexpected nulls do not fail CI.
+
+Run `npm run benchmark` in the source repository to measure in-memory JSON
+observation and flush time per batch, plus sampled heap growth. The benchmark
+excludes network and disk. Heap measurements include garbage collector effects.
 
 ## Troubleshooting
 
@@ -231,7 +293,7 @@ MIT. See the LICENSE file included in the package.
 
 ## Bundle measurement
 
-The v0.2.1 browser entry measured 2,687 bytes after minification and gzip. This excludes the Node store and CLI. Run the following after `npm ci` and `npm run build` in the repository.
+The v0.3.0 browser entry measured 3,044 bytes after minification and gzip. This excludes the Node store and CLI. Run the following after `npm ci` and `npm run build` in the repository.
 
 ```sh
 node --input-type=module <<'JS'

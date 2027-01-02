@@ -12,7 +12,7 @@ try {
   const [packed] = JSON.parse(npm('pack', '--json', '--pack-destination', cwd));
   const name = packed.filename;
   const expectedFiles = ['package.json', 'LICENSE', 'README.md'];
-  for (const entry of ['index', 'node', 'shape', 'impact', 'cli']) {
+  for (const entry of ['index', 'node', 'shape', 'impact', 'cli', 'tools', 'check']) {
     expectedFiles.push('dist/' + entry + '.js', 'dist/' + entry + '.d.ts');
   }
   assert.deepEqual(packed.files.map(file => file.path).sort(), expectedFiles.sort(),
@@ -29,6 +29,14 @@ try {
   for (const peer of Object.keys(manifest.peerDependencies ?? {})) {
     assert.equal(manifest.peerDependenciesMeta?.[peer]?.optional, true, 'Unexpected required peer: ' + peer);
   }
+  const exec = (args) => execFileSync(process.execPath, args, { cwd, encoding: 'utf8' });
+  const generated = exec(['--input-type=module', '-e',
+    "import { contracts } from '@piyushh62/driftwatch/tools'; console.log(contracts([{x:1}]).typescript)"]);
+  assert.match(generated, /"x": number/);
+  const cli = join(dir, manifest.bin['driftwatch-check']);
+  writeFileSync(join(cwd, 'fixture.json'), '{"total":42}');
+  assert.equal(exec([cli, 'fixture.json', 'fixture.json', '--html', 'diff.html']).trim(), '[]');
+  assert.match(readFileSync(join(cwd, 'diff.html'), 'utf8'), /No changes detected/);
   const readme = readFileSync(join(dir, 'README.md'), 'utf8');
   const demo = readme.match(/```js\n([\s\S]*?)\n```/);
   const expected = readme.match(/```text\n([\s\S]*?)\n```/);

@@ -24,6 +24,7 @@ export function fileStore(dir: string): Store {
       await writeFile(temp, JSON.stringify(baseline));
       await rename(temp, file(key));
     },
+    async delete(key) { await rm(file(key), { force: true }); },
     async clear() {
       let names: string[];
       try { names = await readdir(dir); } catch (error) { if (missing(error)) return; throw error; }
