@@ -69,6 +69,7 @@ it('infers nullable unions, maps, optional keys and unknown items', () => {
     list: { items: {} }, ok: { anyOf: [{type:'null'}, {type:'number'}] },
     data: { additionalProperties: { type: 'boolean' } },
   }});
+  expect(c.openapi.paths).toEqual({});
   expect(c.openapi.components.schemas.ApiResponse).toMatchObject({ type: 'object' });
   expect(c.typescript).toContain('"note"?: string');
   expect(c.zod).toContain('z.string().optional()');

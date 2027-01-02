@@ -58,7 +58,7 @@ export function contracts(samples: readonly unknown[], maps: string[] = []) {
   return {
     jsonSchema: { $schema: 'https://json-schema.org/draft/2020-12/schema', ...schema },
     openapi: {
-      openapi: '3.1.0', info: { title: 'DriftWatch', version: '1.0.0' },
+      openapi: '3.1.0', paths: {}, info: { title: 'DriftWatch', version: '1.0.0' },
       components: { schemas: { ApiResponse: schema } },
     },
     typescript: 'export type ApiResponse = ' + ts + ';',
@@ -87,7 +87,7 @@ header{font-weight:700;color:#046456}h1{font-size:clamp(24px,5vw,40px);margin:.4
 section{overflow:auto;border:1px solid #d8e1eb;border-radius:12px}table{border-collapse:collapse;width:100%;text-align:left;background:white}
 th,td{padding:12px;border-bottom:1px solid #e7edf4}th{background:#132744;color:white}td{font:14px monospace;overflow-wrap:anywhere}
 td:first-child{font-weight:bold}td:nth-child(4){color:#97321b;background:#fff5ef}td:last-child{color:#006758;background:#edfdf6}</style>
-<header>DriftWatch / API contract</header><h1>${changes.length ? breaking + ' breaking · ' + changes.length + ' total changes' : 'No changes detected'}</h1>
+<header>DriftWatch / API contract</header><h1>${changes.length ? breaking + ' breaking · ' + changes.length + (changes.length === 1 ? ' change' : ' changes') : 'No changes detected'}</h1>
 <section><table><thead><tr><th>Severity</th><th>Field</th><th>Rule</th><th>Baseline</th><th>Current</th></tr></thead><tbody>${rows}</tbody></table></section>
 <p>Only field paths and inferred types are shown.</p></html>`;
 }
