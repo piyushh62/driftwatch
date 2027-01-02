@@ -165,7 +165,7 @@ function endpoint(options, url, method, status, body) {
     return { key, graphql };
 }
 function isJson(type) {
-    const mime = String(type).split(';')[0].trim().toLowerCase();
+    const mime = (String(type).split(';', 1)[0] ?? '').trim().toLowerCase();
     return mime === 'application/json' || mime.endsWith('+json');
 }
 export function watch(baseFetch, options = {}) {

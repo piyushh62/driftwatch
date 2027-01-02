@@ -9,10 +9,26 @@ const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpat
   { encoding: 'utf8', env: { ...process.env, npm_config_update_notifier: 'false' } });
 
 try {
-  const name = npm('pack', '--silent', '--pack-destination', cwd).trim().split('\n').at(-1);
+  const [packed] = JSON.parse(npm('pack', '--json', '--pack-destination', cwd));
+  const name = packed.filename;
+  const expectedFiles = ['package.json', 'LICENSE', 'README.md'];
+  for (const entry of ['index', 'node', 'shape', 'impact', 'cli']) {
+    expectedFiles.push('dist/' + entry + '.js', 'dist/' + entry + '.d.ts');
+  }
+  assert.deepEqual(packed.files.map(file => file.path).sort(), expectedFiles.sort(),
+    'Review changes to files shipped to npm');
   writeFileSync(join(cwd, 'package.json'), '{"private":true}');
   npm('install', '--prefix', cwd, '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(cwd, name));
   const dir = join(cwd, 'node_modules', '@piyushh62', 'driftwatch');
+  const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  for (const hook of ['preinstall', 'install', 'postinstall', 'prepare']) {
+    assert.ok(!Object.hasOwn(manifest.scripts ?? {}, hook), 'Unexpected lifecycle script: ' + hook);
+  }
+  assert.deepEqual(Object.keys(manifest.dependencies ?? {}), [], 'Review new runtime dependencies');
+  assert.deepEqual(Object.keys(manifest.optionalDependencies ?? {}), [], 'Review optional installs');
+  for (const peer of Object.keys(manifest.peerDependencies ?? {})) {
+    assert.equal(manifest.peerDependenciesMeta?.[peer]?.optional, true, 'Unexpected required peer: ' + peer);
+  }
   const readme = readFileSync(join(dir, 'README.md'), 'utf8');
   const demo = readme.match(/```js\n([\s\S]*?)\n```/);
   const expected = readme.match(/```text\n([\s\S]*?)\n```/);

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/fuzz.yml', 'src/shape.ts', 'test/fuzz.test.ts']
+    paths: ['.github/workflows/fuzz.yml', 'src/**', 'test/fuzz.test.ts', 'test/properties.test.ts', 'package-lock.json']
 permissions:
   contents: read
 jobs:

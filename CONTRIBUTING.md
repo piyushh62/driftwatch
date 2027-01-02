@@ -55,3 +55,19 @@ Only the maintainer approves the staged package on npm. Verify the registry tarb
 ## Security practice review
 
 Track the [OpenSSF Best Practices assessment](https://www.bestpractices.dev/en/projects/19141) and propose corrections with links to reproducible evidence. This assessment is in progress.
+
+## Tests and independent review
+
+Include automated tests with every new feature or significant behavior change. Exercise a normal input, a boundary case and a failure case. For a fix, show that a regression test fails before the fix and passes afterward. Run the coverage suite and the packaged consumer test above. Resolve compiler diagnostics before merging. Explain any unavoidable exception in the PR.
+
+For a first contribution, pick a documented integration and reproduce its example with synthetic data. Search for an existing test before adding a missing case. Include the smallest reproducer and the expected event path. Reviewers can help without writing code by reproducing a report and checking the proposed test independently.
+
+Ask a reviewer other than the author to check changes to release permissions, dependency installation, file storage and handling of response data. Review the diff and test results on the latest commit. Record findings in a GitHub review. Automated checks and self-review do not count as independent approval.
+
+## Release checks
+
+Use semantic versioning and tag each new release with v followed by the package version. Describe incompatible changes and migration steps. List any public identifiers for fixed runtime vulnerabilities in the changelog and release notes.
+
+Before staging, verify CodeQL and CI passed on the exact main commit, review security findings and run the JSON fuzz suite. Resolve confirmed exploitable findings before release. The package smoke test checks the file list, installation hooks, dependency policy and a runnable example. Review any changes to these checks separately from generated build output.
+
+The docs checker executes only examples marked with `<pre data-test="offline">`. Keep these examples self-contained, use synthetic responses and review changes to the expected count in scripts/check-docs.mjs. The fetch guard catches accidental network calls. It is not a sandbox for untrusted code.

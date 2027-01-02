@@ -167,7 +167,7 @@ function endpoint(options: Options, url: URL, method: string, status: number, bo
 }
 
 function isJson(type: unknown) {
-  const mime = String(type).split(';')[0].trim().toLowerCase();
+  const mime = (String(type).split(';', 1)[0] ?? '').trim().toLowerCase();
   return mime === 'application/json' || mime.endsWith('+json');
 }
 
