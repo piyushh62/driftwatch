@@ -59,7 +59,7 @@
     "benchmark": "npm run build && node scripts/benchmark.mjs"
   },
   "devDependencies": {
-    "@babel/parser": "7.29.21",
+    "@babel/parser": "8.1.9",
     "@babel/types": "7.29.20",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
