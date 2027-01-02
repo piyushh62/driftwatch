@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (release candidate)
+
+- Reset individual groups and require repeated drift with opt-in confirmations. Existing defaults remain unchanged.
+- Generate contracts and compare sample responses using the optional tools entry point.
+- Run driftwatch-check in CI, save an offline HTML report and benchmark in-memory observations.
+- Custom stores only need a delete method when using targeted reset.
+
 ## [0.2.2](https://github.com/piyushh62/driftwatch/releases/tag/v0.2.2)
 
 - Preserve learned value types when an object becomes a dictionary.

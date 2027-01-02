@@ -6,10 +6,12 @@ export interface Baseline { v: 1; key: string; samples: number; root: Shape; rep
 export interface Store {
   load(key: string): Promise<Baseline | undefined>;
   save(key: string, baseline: Baseline): Promise<void>;
+  delete?(key: string): Promise<void>;
   clear(): Promise<void>;
 }
 export interface Options {
   store?: Store;
+  confirmations?: number;
   minSamples?: number;
   routes?: string[];
   graphqlPaths?: string[];
@@ -21,13 +23,14 @@ export interface Options {
   onDrift?: (event: DriftEvent) => void;
   onError?: (error: unknown) => void;
 }
-export type Watched = typeof fetch & { flush(): Promise<void>; reset(): Promise<void> };
+export type Watched = typeof fetch & { flush(): Promise<void>; reset(): Promise<void>; resetEndpoint(key: string): Promise<void> };
 
 export function memoryStore(): Store {
   const data = new Map<string, Baseline>();
   return {
     load: async (key) => data.get(key),
     save: async (key, baseline) => void data.set(key, baseline),
+    delete: async key => void data.delete(key),
     clear: async () => data.clear(),
   };
 }
@@ -80,6 +83,9 @@ function monitor(options: Options) {
     },
     onError = () => {},
   } = options;
+  const confirmations = options.confirmations ?? 1;
+  if (!Number.isSafeInteger(confirmations) || confirmations < 1) throw new RangeError('Invalid confirmations');
+  const streaks = new Map<string, Map<string, number>>();
   const pending = new Set<Promise<void>>();
   const queues = new Map<string, Promise<void>>();
   const endpoints = new Set<string>();
@@ -100,12 +106,21 @@ function monitor(options: Options) {
     const changes = base.samples >= minSamples ? compare(base.root, value, maps, minSamples)
       .filter(c => c.rule !== 'missing' || !options.optionalPaths?.includes(c.path)) : [];
     const fresh: DriftEvent[] = [];
+    const next = new Map<string, number>();
     for (const change of changes) {
       const id = `${change.path}|${change.rule}`;
       if (base.reported.includes(id)) continue;
+      if (confirmations > 1 && change.severity !== 'info') {
+        const token = JSON.stringify([change.path, change.rule, change.actual]);
+        const count = (streaks.get(key)?.get(token) ?? 0) + 1;
+        next.set(token, count);
+        if (count < confirmations) continue;
+      }
       base.reported.push(id);
       fresh.push({ key, ...change });
     }
+    if (next.size) streaks.set(key, next);
+    else streaks.delete(key);
     // New fields are additive and get learned. Breaking changes and new nulls do not.
     const canLearn = changes.every(c => c.severity === 'info');
     if (canLearn) {
@@ -138,8 +153,26 @@ function monitor(options: Options) {
   }
 
   const flush = async () => { while (pending.size) await Promise.all(pending); };
-  const reset = async () => { await flush(); await store.clear(); endpoints.clear(); full = false; };
-  return { submit, flush, reset, report };
+  const reset = async () => { await flush(); await store.clear(); endpoints.clear(); streaks.clear(); full = false; };
+  async function resetEndpoint(key: string) {
+    if (!store.delete) throw new Error('Endpoint reset requires Store.delete');
+    const remove = store.delete.bind(store);
+    const task = (queues.get(key) ?? Promise.resolve()).then(async () => {
+      await remove(key);
+      streaks.delete(key);
+      if (queues.get(key) === barrier) endpoints.delete(key);
+      full = false;
+    });
+    // Later observations must wait for deletion even if the caller does not await reset.
+    const barrier = task.catch(report).finally(() => {
+      pending.delete(barrier);
+      if (queues.get(key) === barrier) queues.delete(key);
+    });
+    pending.add(barrier);
+    queues.set(key, barrier);
+    return task;
+  }
+  return { submit, flush, reset, resetEndpoint, report };
 }
 
 function endpoint(options: Options, url: URL, method: string, status: number, body: unknown) {
@@ -172,7 +205,7 @@ function isJson(type: unknown) {
 }
 
 export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
-  const { submit, flush, reset, report } = monitor(options);
+  const { submit, flush, reset, resetEndpoint, report } = monitor(options);
   const watched: typeof fetch = async (input, init) => {
     const response = await baseFetch(input, init);
     try {
@@ -185,7 +218,7 @@ export function watch(baseFetch: typeof fetch, options: Options = {}): Watched {
     } catch (error) { report(error); }
     return response;
   };
-  return Object.assign(watched, { flush, reset });
+  return Object.assign(watched, { flush, reset, resetEndpoint });
 }
 
 // Snapshot before handing mutable objects back to the caller.
@@ -196,14 +229,14 @@ function snapshot(value: unknown, limit: number) {
 }
 
 export function watchJson(options: Options = {}) {
-  const { submit, flush, reset, report } = monitor(options);
+  const { submit, flush, reset, resetEndpoint, report } = monitor(options);
   function observe(label: string, value: unknown) {
     try {
       if (!/^[A-Za-z0-9_.:-]{1,128}$/.test(label)) throw new Error('Expected a short static label');
       submit('JSON ' + label, async () => snapshot(value, options.maxBodyBytes ?? 1_000_000));
     } catch (error) { report(error); }
   }
-  return { observe, flush, reset };
+  return { observe, flush, reset, resetEndpoint };
 }
 
 interface JsonResponse {
@@ -216,7 +249,7 @@ interface JsonResponse {
 export function watchAxios<C>(
   client: { getUri(config: C): string }, options: Options = {},
 ) {
-  const { submit, flush, reset, report } = monitor(options);
+  const { submit, flush, reset, resetEndpoint, report } = monitor(options);
   function intercept<T extends JsonResponse & { config: C }>(response: T): T {
     try {
       const { config, status, headers, data } = response;
@@ -228,5 +261,5 @@ export function watchAxios<C>(
     } catch (error) { report(error); }
     return response;
   }
-  return { intercept, flush, reset };
+  return { intercept, flush, reset, resetEndpoint };
 }

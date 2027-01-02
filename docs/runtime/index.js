@@ -4,6 +4,7 @@ export function memoryStore() {
     return {
         load: async (key) => data.get(key),
         save: async (key, baseline) => void data.set(key, baseline),
+        delete: async (key) => void data.delete(key),
         clear: async () => data.clear(),
     };
 }
@@ -57,6 +58,10 @@ function monitor(options) {
             return; // new fields are too noisy to log by default
         console.warn(`[driftwatch] ${e.severity} ${e.key} ${e.path}: ${e.expected} -> ${e.actual}`);
     }, onError = () => { }, } = options;
+    const confirmations = options.confirmations ?? 1;
+    if (!Number.isSafeInteger(confirmations) || confirmations < 1)
+        throw new RangeError('Invalid confirmations');
+    const streaks = new Map();
     const pending = new Set();
     const queues = new Map();
     const endpoints = new Set();
@@ -81,13 +86,25 @@ function monitor(options) {
         const changes = base.samples >= minSamples ? compare(base.root, value, maps, minSamples)
             .filter(c => c.rule !== 'missing' || !options.optionalPaths?.includes(c.path)) : [];
         const fresh = [];
+        const next = new Map();
         for (const change of changes) {
             const id = `${change.path}|${change.rule}`;
             if (base.reported.includes(id))
                 continue;
+            if (confirmations > 1 && change.severity !== 'info') {
+                const token = JSON.stringify([change.path, change.rule, change.actual]);
+                const count = (streaks.get(key)?.get(token) ?? 0) + 1;
+                next.set(token, count);
+                if (count < confirmations)
+                    continue;
+            }
             base.reported.push(id);
             fresh.push({ key, ...change });
         }
+        if (next.size)
+            streaks.set(key, next);
+        else
+            streaks.delete(key);
         // New fields are additive and get learned. Breaking changes and new nulls do not.
         const canLearn = changes.every(c => c.severity === 'info');
         if (canLearn) {
@@ -129,8 +146,29 @@ function monitor(options) {
     }
     const flush = async () => { while (pending.size)
         await Promise.all(pending); };
-    const reset = async () => { await flush(); await store.clear(); endpoints.clear(); full = false; };
-    return { submit, flush, reset, report };
+    const reset = async () => { await flush(); await store.clear(); endpoints.clear(); streaks.clear(); full = false; };
+    async function resetEndpoint(key) {
+        if (!store.delete)
+            throw new Error('Endpoint reset requires Store.delete');
+        const remove = store.delete.bind(store);
+        const task = (queues.get(key) ?? Promise.resolve()).then(async () => {
+            await remove(key);
+            streaks.delete(key);
+            if (queues.get(key) === barrier)
+                endpoints.delete(key);
+            full = false;
+        });
+        // Later observations must wait for deletion even if the caller does not await reset.
+        const barrier = task.catch(report).finally(() => {
+            pending.delete(barrier);
+            if (queues.get(key) === barrier)
+                queues.delete(key);
+        });
+        pending.add(barrier);
+        queues.set(key, barrier);
+        return task;
+    }
+    return { submit, flush, reset, resetEndpoint, report };
 }
 function endpoint(options, url, method, status, body) {
     const graphql = options.graphqlPaths?.includes(url.pathname) ?? false;
@@ -169,7 +207,7 @@ function isJson(type) {
     return mime === 'application/json' || mime.endsWith('+json');
 }
 export function watch(baseFetch, options = {}) {
-    const { submit, flush, reset, report } = monitor(options);
+    const { submit, flush, reset, resetEndpoint, report } = monitor(options);
     const watched = async (input, init) => {
         const response = await baseFetch(input, init);
         try {
@@ -186,7 +224,7 @@ export function watch(baseFetch, options = {}) {
         }
         return response;
     };
-    return Object.assign(watched, { flush, reset });
+    return Object.assign(watched, { flush, reset, resetEndpoint });
 }
 // Snapshot before handing mutable objects back to the caller.
 function snapshot(value, limit) {
@@ -196,7 +234,7 @@ function snapshot(value, limit) {
     return { value: JSON.parse(json) };
 }
 export function watchJson(options = {}) {
-    const { submit, flush, reset, report } = monitor(options);
+    const { submit, flush, reset, resetEndpoint, report } = monitor(options);
     function observe(label, value) {
         try {
             if (!/^[A-Za-z0-9_.:-]{1,128}$/.test(label))
@@ -207,10 +245,10 @@ export function watchJson(options = {}) {
             report(error);
         }
     }
-    return { observe, flush, reset };
+    return { observe, flush, reset, resetEndpoint };
 }
 export function watchAxios(client, options = {}) {
-    const { submit, flush, reset, report } = monitor(options);
+    const { submit, flush, reset, resetEndpoint, report } = monitor(options);
     function intercept(response) {
         try {
             const { config, status, headers, data } = response;
@@ -228,5 +266,5 @@ export function watchAxios(client, options = {}) {
         }
         return response;
     }
-    return { intercept, flush, reset };
+    return { intercept, flush, reset, resetEndpoint };
 }

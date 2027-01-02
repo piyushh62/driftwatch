@@ -1,6 +1,6 @@
 {
   "name": "@piyushh62/driftwatch",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Detect API schema drift in JavaScript and TypeScript. Catch missing JSON fields and type changes in Fetch, Axios and GraphQL responses.",
   "keywords": [
     "api-drift",
@@ -18,7 +18,7 @@
     "nodejs",
     "runtime-monitoring"
   ],
-  "homepage": "https://www.npmjs.com/package/@piyushh62/driftwatch#readme",
+  "homepage": "https://piyushh62.github.io/driftwatch/",
   "license": "MIT",
   "author": "Piyush Senjaliya",
   "repository": {
@@ -40,6 +40,10 @@
     "./node": {
       "types": "./dist/node.d.ts",
       "default": "./dist/node.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "default": "./dist/tools.js"
     }
   },
   "publishConfig": {
@@ -51,7 +55,8 @@
     "build": "tsc -p tsconfig.build.json",
     "test:package": "node scripts/test-package.mjs",
     "prepack": "npm run build",
-    "test:coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.reporter=text --coverage.reporter=html --coverage.reporter=json-summary --coverage.thresholds.lines=95 --coverage.thresholds.statements=90 --coverage.thresholds.branches=90 --coverage.thresholds.functions=90"
+    "test:coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.reporter=text --coverage.reporter=html --coverage.reporter=json-summary --coverage.thresholds.lines=95 --coverage.thresholds.statements=90 --coverage.thresholds.branches=90 --coverage.thresholds.functions=90",
+    "benchmark": "npm run build && node scripts/benchmark.mjs"
   },
   "devDependencies": {
     "@babel/parser": "7.29.21",
@@ -63,7 +68,8 @@
     "vitest": "5.1.2"
   },
   "bin": {
-    "driftwatch-impact": "dist/cli.js"
+    "driftwatch-impact": "dist/cli.js",
+    "driftwatch-check": "dist/check.js"
   },
   "peerDependencies": {
     "@babel/parser": "^7.29.0"
