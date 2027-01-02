@@ -69,3 +69,5 @@ Ask a reviewer other than the author to check changes to release permissions, de
 Use semantic versioning and tag each new release with v followed by the package version. Describe incompatible changes and migration steps. List any public identifiers for fixed runtime vulnerabilities in the changelog and release notes.
 
 Before staging, verify CodeQL and CI passed on the exact main commit, review security findings and run the JSON fuzz suite. Resolve confirmed exploitable findings before release. The package smoke test checks the file list, installation hooks, dependency policy and a runnable example. Review any changes to these checks separately from generated build output.
+
+The docs checker executes only examples marked with `<pre data-test="offline">`. Keep these examples self-contained, use synthetic responses and review changes to the expected count in scripts/check-docs.mjs. The fetch guard catches accidental network calls. It is not a sandbox for untrusted code.

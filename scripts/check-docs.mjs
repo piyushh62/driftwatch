@@ -18,15 +18,16 @@ for (const file of pages) {
     assert(existsSync(dest), file + ' → ' + dest);
     if (anchor) assert(readFileSync(dest, 'utf8').includes('id="' + anchor + '"'), target);
   }
-  for (const [, code] of page.matchAll(/<pre><code>(.*?)<\/code><\/pre>/gs)) {
-    if (code.startsWith('import ') && !code.includes('import type') && !code.includes('https://api.example.com') && !code.includes('fileStore')) snippets.push(code);
+  for (const [, code] of page.matchAll(/<pre data-test="offline"><code>(.*?)<\/code><\/pre>/gs)) {
+    snippets.push(code);
   }
 }
+assert.equal(snippets.length, 6, 'Review changes to the offline example set');
 const entry = pathToFileURL(resolve('dist/index.js')).href;
 for (const raw of snippets) {
   const code = raw.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&gt;', '>').replaceAll('&lt;', '<').replaceAll('&amp;', '&').replaceAll('@piyushh62/driftwatch', entry);
-  if (/from '(?:zod|ky|axios|ofetch)'/.test(code)) continue;
-  const run = spawnSync(process.execPath, ['--input-type=module'], { input: code, encoding: 'utf8', timeout: 8000 });
+  const offline = "globalThis.fetch = () => { throw new Error('Unexpected network fetch in docs example') };\n";
+  const run = spawnSync(process.execPath, ['--input-type=module'], { input: offline + code, encoding: 'utf8', timeout: 8000 });
   assert.equal(run.status, 0, run.stderr);
   if (code.includes('orders.observe')) assert.match(run.stdout, /breaking total number → string/);
 }
