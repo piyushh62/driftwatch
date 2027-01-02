@@ -85,7 +85,7 @@ it('escapes field names and does not include response values in reports', () => 
   const html = htmlReport(changes);
   expect(html).not.toContain(key);
   expect(html).not.toContain('private');
-  expect(html).toContain('<td>&lt;ScRiPt&gt;&quot;&amp;&#39;&lt;/ScRiPt&gt;</td>');
+  expect(html).toContain('<td>[].&lt;ScRiPt&gt;&quot;&amp;&#39;&lt;/ScRiPt&gt;</td>');
   expect(htmlReport([])).toContain('No changes detected');
   expect(diff([{ a: 1 }, {}], {})).toEqual([]);
 });
