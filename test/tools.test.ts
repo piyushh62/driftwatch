@@ -79,11 +79,13 @@ it('infers nullable unions, maps, optional keys and unknown items', () => {
 });
 
 it('escapes field names and does not include response values in reports', () => {
-  const key = '<script>"&';
+  const key = `<ScRiPt>"&'</ScRiPt>`;
   const changes = diff([[{ [key]: 1 }]], [{ [key]: 'private' }, { [key]: 'private' }]);
   expect(changes).toHaveLength(1);
-  expect(htmlReport(changes)).not.toMatch(/<script>|private/);
-  expect(htmlReport(changes)).toContain('&lt;script&gt;');
+  const html = htmlReport(changes);
+  expect(html).not.toContain(key);
+  expect(html).not.toContain('private');
+  expect(html).toContain('<td>&lt;ScRiPt&gt;&quot;&amp;&#39;&lt;/ScRiPt&gt;</td>');
   expect(htmlReport([])).toContain('No changes detected');
   expect(diff([{ a: 1 }, {}], {})).toEqual([]);
 });
